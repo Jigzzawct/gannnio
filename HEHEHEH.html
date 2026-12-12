@@ -1,0 +1,5378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WORD.WOK - Word Puzzle & Multiplayer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --app-height: 100dvh;
+      --bg-primary: #1e1e24;
+      --bg-secondary: #2a2a32;
+      --drawer-bg: #25252b;
+      --bg-card-hover: #48484d;
+      --text-primary: #ffffff;
+      --text-secondary: #d1d1d6;
+      --text-muted: #9a9aa2;
+      --border-color: #3a3a44;
+      --tile-border: #d1d1d6;
+      --tile-bg: #1e1e24;
+      --key-bg: #e5e5ea;
+      --key-text: #1e1e24;
+      --theme-accent-bg: #ffffff;
+      --theme-accent-text: #1e1e24;
+      --theme-accent-shadow: #8e8e93;
+      --wewok-green: #4ab51c;
+      --tile-green: #76e056;
+      --tile-yellow: #ebd434;
+      --tile-gray: #d8d8dc;
+      --bar-green: #4ee44e;
+      --bar-yellow: #ebd434;
+      --bar-red: #e02d2d;
+      --bar-track: rgba(255, 255, 255, 0.1);
+      --p1-color: #e52525;
+      --p1-glow: rgba(229, 37, 37, 0.5);
+      --p1-tint: rgba(229, 37, 37, 0.17);
+      --p2-color: #2563eb;
+      --p2-glow: rgba(37, 99, 235, 0.5);
+      --p2-tint: rgba(37, 99, 235, 0.17);
+      --pill-bg: #ffffff;
+      --pill-text: #1e1e24;
+      --pill-shadow: #8e8e93;
+      --watermark-opacity: 0.14;
+    }
+
+    body.light-theme {
+      --bg-primary: #f4f4f8;
+      --bg-secondary: #ffffff;
+      --drawer-bg: #ffffff;
+      --bg-card-hover: #e5e5ea;
+      --text-primary: #1e1e24;
+      --text-secondary: #3a3a44;
+      --text-muted: #6e6e77;
+      --border-color: #d1d1d6;
+      --tile-border: #8e8e93;
+      --tile-bg: #ffffff;
+      --key-bg: #dcdce2;
+      --key-text: #1e1e24;
+      --theme-accent-bg: #1e1e24;
+      --theme-accent-text: #ffffff;
+      --theme-accent-shadow: #8e8e93;
+      --bar-track: rgba(0, 0, 0, 0.09);
+      --pill-bg: #1e1e24;
+      --pill-text: #ffffff;
+      --pill-shadow: #8e8e93;
+      --watermark-opacity: 0.08;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-primary);
+      font-family: 'Poppins', sans-serif;
+      color: var(--text-primary);
+      overflow: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Full-Screen App Container Fitted Exactly to Visible Viewport Height */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: var(--app-height, 100dvh);
+      max-height: var(--app-height, 100dvh);
+      margin: 0;
+      background-color: var(--bg-primary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .display-font {
+      font-family: 'DynaPuff', cursive, sans-serif;
+      letter-spacing: 0.5px;
+    }
+
+    /* Background Book Watermarks */
+    .watermark-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+      opacity: var(--watermark-opacity);
+    }
+
+    .watermark-layer svg {
+      position: absolute;
+      stroke: var(--text-primary);
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    /* Screens */
+    .screen {
+      position: relative;
+      z-index: 1;
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Top Header Bar */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(10px, 1.5dvh, 18px) clamp(18px, 4.8vw, 32px);
+      border-bottom: 1.5px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      transition: transform 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.9);
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title-sm {
+      font-size: clamp(18px, 4.2vw, 23px);
+      font-weight: 700;
+    }
+
+    /* ================= LEFT SLIDE-OUT DRAWER MENU ================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(10, 10, 14, 0.6);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .side-drawer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 74%;
+      max-width: 340px;
+      background-color: var(--drawer-bg);
+      color: var(--text-primary);
+      border-right: 1.5px solid var(--border-color);
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: translateX(-103%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+      box-shadow: 12px 0 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .drawer-backdrop.open .side-drawer {
+      transform: translateX(0);
+    }
+
+    .drawer-top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .drawer-brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .drawer-close-btn {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      transition: transform 0.15s ease;
+    }
+
+    .drawer-close-btn:active {
+      transform: scale(0.88);
+    }
+
+    .drawer-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .drawer-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-family: 'Poppins', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      padding: 4px 2px;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .drawer-nav-item:active {
+      opacity: 0.7;
+      transform: translateX(3px);
+    }
+
+    .drawer-nav-item svg {
+      flex-shrink: 0;
+      color: var(--text-primary);
+    }
+
+    .drawer-id-card {
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background-color: rgba(128, 128, 140, 0.06);
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .drawer-id-card strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Language Toggle Pill */
+    .lang-row {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      padding: clamp(8px, 1.3dvh, 14px) clamp(18px, 4.8vw, 32px) 2px;
+      flex-shrink: 0;
+    }
+
+    .lang-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #e5e5ea;
+      color: #1e1e24;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: clamp(12.5px, 2.8vw, 14.5px);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      transition: transform 0.15s ease;
+    }
+
+    .lang-pill:active {
+      transform: scale(0.94);
+    }
+
+    /* Home Screen Content */
+    .home-body {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px clamp(20px, 5.5vw, 38px) clamp(8px, 1.2dvh, 16px);
+      overflow-y: auto;
+    }
+
+    .hero-title {
+      font-size: clamp(28px, min(7vw, 4.4dvh), 44px);
+      margin-bottom: clamp(6px, 1dvh, 12px);
+    }
+
+    .hero-desc {
+      font-size: clamp(14px, min(3.5vw, 2.1dvh), 20px);
+      line-height: 1.42;
+      font-weight: 400;
+      color: var(--text-primary);
+      max-width: 680px;
+    }
+
+    .history-link {
+      display: inline-block;
+      margin-top: clamp(6px, 1dvh, 12px);
+      font-size: clamp(11.5px, 2.7vw, 14px);
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-decoration: underline;
+      color: var(--text-secondary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      padding: 2px 0;
+    }
+
+    /* WE WOK DE TOK Boxes */
+    .wewok-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      margin: clamp(6px, 1dvh, 14px) 0;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .wewok-slider {
+      display: inline-flex;
+      cursor: grab;
+      touch-action: pan-y;
+      will-change: transform;
+      padding: 4px 0;
+    }
+
+    .wewok-slider.dragging {
+      cursor: grabbing;
+    }
+
+    .wewok-grid {
+      display: flex;
+      gap: clamp(8px, 2vw, 12px);
+    }
+
+    .wewok-box {
+      width: clamp(48px, min(11.8vw, 6.8dvh), 66px);
+      height: clamp(48px, min(11.8vw, 6.8dvh), 66px);
+      border: 2px solid var(--text-primary);
+      border-radius: 14px;
+      background-color: transparent;
+      color: var(--text-primary);
+      font-family: 'DynaPuff', cursive, sans-serif;
+      font-size: clamp(14px, 3.4vw, 19px);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      will-change: transform;
+      animation: wewokUpDown 2.2s ease-in-out infinite;
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .wewok-box:nth-child(1) { animation-delay: 0s; }
+    .wewok-box:nth-child(2) { animation-delay: -0.55s; }
+    .wewok-box:nth-child(3) { animation-delay: -1.1s; }
+    .wewok-box:nth-child(4) { animation-delay: -1.65s; }
+
+    .wewok-box span {
+      display: inline-block;
+      pointer-events: none;
+      transition: transform 0.14s ease;
+    }
+
+    .wewok-box:active span {
+      transform: scale(0.88);
+    }
+
+    .wewok-box.active-green {
+      background-color: var(--wewok-green);
+      border-color: var(--wewok-green);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(74, 181, 28, 0.45);
+    }
+
+    @keyframes wewokUpDown {
+      0%, 100% { transform: translateY(0px); }
+      30% { transform: translateY(-6px); }
+      70% { transform: translateY(4px); }
+    }
+
+    .inspiration-text {
+      margin-top: 4px;
+      font-size: clamp(11.5px, 2.7vw, 13.5px);
+      color: var(--text-secondary);
+    }
+
+    /* Action Buttons & Calendar Row */
+    .home-actions-wrap {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .buttons-col {
+      flex: 1;
+      max-width: clamp(235px, 56vw, 330px);
+    }
+
+    .subtitle-hint {
+      font-size: clamp(12.5px, 2.9vw, 15px);
+      line-height: 1.35;
+      color: var(--text-secondary);
+      margin-bottom: clamp(8px, 1.2dvh, 12px);
+      padding-left: 8px;
+    }
+
+    .pill-3d-btn {
+      width: 100%;
+      background-color: var(--pill-bg);
+      color: var(--pill-text);
+      border: none;
+      border-radius: 999px;
+      padding: clamp(11px, 1.5dvh, 16px) 20px;
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(15px, 3.6vw, 18px);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 5px 5px 0px var(--pill-shadow);
+      margin-bottom: clamp(11px, 1.5dvh, 16px);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.2s ease;
+    }
+
+    .pill-3d-btn:active {
+      transform: translate(3px, 4px);
+      box-shadow: 2px 2px 0px var(--pill-shadow);
+    }
+
+    .pill-3d-btn.secondary-outline {
+      background-color: var(--bg-secondary);
+      color: var(--text-primary);
+      border: 2px solid var(--text-primary);
+      box-shadow: 4px 5px 0px var(--border-color);
+    }
+
+    .pill-3d-btn.secondary-outline:active {
+      transform: translate(2px, 3px);
+      box-shadow: 2px 2px 0px var(--border-color);
+    }
+
+    .pill-3d-btn.locked-btn {
+      opacity: 0.42;
+      box-shadow: 2px 3px 0px var(--pill-shadow);
+    }
+
+    .calendar-badge {
+      width: clamp(74px, min(17vw, 10dvh), 98px);
+      height: clamp(74px, min(17vw, 10dvh), 98px);
+      border-radius: 50%;
+      background-color: #f2f2f7;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-bottom: clamp(11px, 1.5dvh, 16px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .calendar-badge svg {
+      width: 64%;
+      height: 64%;
+    }
+
+    .calendar-badge:active {
+      transform: scale(0.92);
+    }
+
+    /* Footer */
+    .app-footer {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: clamp(6px, 1dvh, 10px) clamp(18px, 4.8vw, 32px) clamp(10px, 1.4dvh, 16px);
+      font-size: clamp(9.5px, 2.3vw, 11.5px);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .footer-brand {
+      font-size: clamp(13.5px, 3.3vw, 16.5px);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: clamp(9.5px, 2.3vw, 11.5px);
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+    }
+
+    /* ================= GAME SCREEN (SOLO & MULTIPLAYER) ================= */
+    .game-top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(9px, 1.3dvh, 16px) clamp(18px, 4.8vw, 32px);
+      border-bottom: 1.5px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .timer-display {
+      font-size: clamp(18px, 4.2vw, 23px);
+      font-weight: 700;
+    }
+
+    .game-main {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(6px, 1dvh, 14px) clamp(10px, 2.8vw, 22px) clamp(8px, 1.2dvh, 14px);
+      overflow: hidden;
+    }
+
+    .board-area {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: clamp(8px, 2vw, 16px);
+      margin: 0 auto;
+      width: 100%;
+      max-width: 640px;
+      flex-shrink: 0;
+    }
+
+    .grid-scroll-wrap {
+      max-height: clamp(224px, 39dvh, 370px);
+      overflow-y: auto;
+      padding: 2px 4px;
+      scrollbar-width: none;
+    }
+
+    .grid-scroll-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .grid-container {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.7dvh, 7px);
+    }
+
+    .grid-row {
+      display: flex;
+      align-items: center;
+      gap: clamp(5px, 1.2vw, 8px);
+    }
+
+    .grid-row.shake {
+      animation: rowShake 0.4s ease;
+    }
+
+    @keyframes rowShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    /* Player Turn Vertical Indicator Bar on Left of Row */
+    .row-turn-bar {
+      width: 5px;
+      height: clamp(32px, min(9vw, 4.4dvh), 48px);
+      border-radius: 999px;
+      background-color: transparent;
+      margin-right: 2px;
+      flex-shrink: 0;
+      transition: background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .row-turn-bar.p1 {
+      background-color: var(--p1-color);
+      box-shadow: 0 0 8px var(--p1-glow);
+    }
+
+    .row-turn-bar.p2 {
+      background-color: var(--p2-color);
+      box-shadow: 0 0 8px var(--p2-glow);
+    }
+
+    /* Responsive Tiles Fitted to Both Screen Width and Active Viewport Height */
+    .tile {
+      width: clamp(36px, min(11.2vw, 5.2dvh), 58px);
+      height: clamp(36px, min(11.2vw, 5.2dvh), 58px);
+      border: 2px solid var(--tile-border);
+      border-radius: 11px;
+      background-color: var(--tile-bg);
+      color: var(--text-primary);
+      font-family: 'DynaPuff', cursive, sans-serif;
+      font-size: clamp(18px, min(4.6vw, 2.7dvh), 26px);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mp-tile {
+      width: clamp(34px, min(10.5vw, 4.7dvh), 54px);
+      height: clamp(34px, min(10.5vw, 4.7dvh), 54px);
+    }
+
+    .tile.active-p1-frame {
+      border-color: var(--p1-color);
+      box-shadow: inset 0 0 0 1px var(--p1-glow);
+    }
+
+    .tile.active-p2-frame {
+      border-color: var(--p2-color);
+      box-shadow: inset 0 0 0 1px var(--p2-glow);
+    }
+
+    .tile.pop {
+      animation: tilePop 0.14s ease;
+    }
+
+    @keyframes tilePop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    .tile.flip {
+      animation: tileFlip 0.55s ease forwards;
+    }
+
+    @keyframes tileFlip {
+      0% { transform: rotateX(0deg); }
+      50% { transform: rotateX(90deg); }
+      100% { transform: rotateX(0deg); }
+    }
+
+    .tile.correct {
+      background-color: var(--tile-green) !important;
+      border-color: var(--tile-green) !important;
+      color: #1e1e24 !important;
+      box-shadow: none !important;
+    }
+
+    .tile.present {
+      background-color: var(--tile-yellow) !important;
+      border-color: var(--tile-yellow) !important;
+      color: #1e1e24 !important;
+      box-shadow: none !important;
+    }
+
+    .tile.absent {
+      background-color: var(--tile-gray) !important;
+      border-color: var(--tile-gray) !important;
+      color: #1e1e24 !important;
+      box-shadow: none !important;
+    }
+
+    .tile.hinted {
+      border-color: var(--text-primary) !important;
+      box-shadow: inset 0 0 0 1.5px var(--text-primary) !important;
+    }
+
+    /* Left Bulb Column in Multiplayer */
+    .mp-left-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-bottom: 2px;
+    }
+
+    /* Right Side Progress & Book */
+    .side-progress-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 0;
+    }
+
+    .q-counter {
+      font-size: clamp(12px, 2.8vw, 14.5px);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .progress-track {
+      width: 6px;
+      height: clamp(105px, 18dvh, 185px);
+      background-color: #48484a;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 20%;
+      background-color: #ffffff;
+      border-radius: 999px;
+      transition: height 0.35s ease;
+    }
+
+    body.light-theme .progress-fill {
+      background-color: #1e1e24;
+    }
+
+    .mp-side-key {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    /* Solo Middle Info Section & Realistic Time Bar Chart */
+    .mid-status-row {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 2px 8px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .question-bars-box {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .question-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .question-label {
+      font-size: clamp(12.5px, 2.9vw, 14.5px);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .question-scale-hint {
+      font-size: 9px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .q-bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(3px, 0.5dvh, 5px);
+    }
+
+    .q-bar-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: clamp(12px, 1.7dvh, 15px);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .q-num {
+      width: 11px;
+      color: var(--text-secondary);
+      font-size: 9.5px;
+      flex-shrink: 0;
+    }
+
+    .q-bar-track-bg {
+      flex: 1;
+      height: clamp(8px, 1.2dvh, 10px);
+      background-color: var(--bar-track);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .q-pill-bar {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+
+    .q-pill-bar.pending {
+      width: 0%;
+      background-color: transparent;
+    }
+
+    .q-pill-bar.green { background-color: var(--bar-green); }
+    .q-pill-bar.yellow { background-color: var(--bar-yellow); }
+    .q-pill-bar.red { background-color: var(--bar-red); }
+
+    .q-time-text {
+      min-width: 30px;
+      text-align: right;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .q-time-text.muted {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .hint-controls {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .key-status {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: clamp(12.5px, 2.9vw, 14.5px);
+      font-weight: 600;
+      padding-bottom: 3px;
+    }
+
+    .bulb-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .bulb-caption {
+      font-size: 9px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      margin-bottom: 1px;
+    }
+
+    .bulb-row {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .bulb-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+
+    .bulb-btn:active {
+      transform: scale(0.88);
+    }
+
+    /* ================= MULTIPLAYER PLAYER CARDS & TURN BAR ================= */
+    .mp-players-section {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 2px 8px 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mp-cards-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mp-player-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .mp-player-col.right {
+      align-items: flex-end;
+    }
+
+    .mp-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0 4px;
+    }
+
+    .mp-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mp-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: #d1d1d6;
+      transition: background-color 0.3s ease, transform 0.3s ease;
+    }
+
+    .mp-dot.filled-p1 {
+      background-color: var(--p1-color);
+      box-shadow: 0 0 8px var(--p1-glow);
+      transform: scale(1.12);
+    }
+
+    .mp-dot.filled-p2 {
+      background-color: var(--p2-color);
+      box-shadow: 0 0 8px var(--p2-glow);
+      transform: scale(1.12);
+    }
+
+    .mp-mini-key-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .mp-player-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background-color: var(--bg-primary);
+      border: 2px solid var(--border-color);
+      font-size: clamp(12.5px, 2.9vw, 14.5px);
+      font-weight: 600;
+      opacity: 0.65;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .mp-player-box span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 135px;
+    }
+
+    .mp-player-box.p1-box {
+      border-color: var(--p1-color);
+    }
+
+    .mp-player-box.p2-box {
+      border-color: var(--p2-color);
+    }
+
+    .mp-player-box.active-turn-p1 {
+      opacity: 1;
+      background-color: var(--p1-tint);
+      box-shadow: 0 0 14px var(--p1-glow);
+      transform: translateY(-1px);
+    }
+
+    .mp-player-box.active-turn-p2 {
+      opacity: 1;
+      background-color: var(--p2-tint);
+      box-shadow: 0 0 14px var(--p2-glow);
+      transform: translateY(-1px);
+    }
+
+    .mp-turn-timer {
+      font-size: clamp(22px, 5vw, 28px);
+      font-weight: 800;
+      min-width: 48px;
+      text-align: center;
+      padding-bottom: 4px;
+      color: var(--text-primary);
+    }
+
+    .mp-turn-timer.urgent {
+      color: #e52525;
+      animation: pulseUrgent 0.7s infinite;
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    .mp-time-track {
+      width: 100%;
+      height: 6px;
+      background-color: #48484a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mp-time-fill {
+      height: 100%;
+      width: 100%;
+      background-color: #ffffff;
+      border-radius: 999px;
+      transition: width 0.25s linear, background-color 0.25s ease;
+    }
+
+    body.light-theme .mp-time-fill {
+      background-color: #1e1e24;
+    }
+
+    /* Fixed Clean Keyboard — All 3 Rows Always Guaranteed Inside Viewport */
+    .keyboard {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(5px, 0.75dvh, 8px);
+      padding: 2px 2px 2px;
+      flex-shrink: 0;
+    }
+
+    .kb-row {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: clamp(4px, 1.1vw, 8px);
+    }
+
+    .key-btn {
+      flex: 1;
+      max-width: clamp(35px, 8.8vw, 56px);
+      height: clamp(38px, 5.2dvh, 52px);
+      border: none;
+      border-radius: 8px;
+      background-color: var(--key-bg);
+      color: var(--key-text);
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(14px, 3.4vw, 18px);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.35);
+      transition: transform 0.08s ease, background-color 0.2s ease;
+    }
+
+    .key-btn.wide {
+      max-width: clamp(52px, 13.5vw, 84px);
+      flex: 1.45;
+      font-size: clamp(12.5px, 3vw, 15.5px);
+    }
+
+    .key-btn:active {
+      transform: translateY(2px);
+    }
+
+    .key-btn.correct {
+      background-color: var(--tile-green);
+      color: #1e1e24;
+    }
+
+    .key-btn.present {
+      background-color: var(--tile-yellow);
+      color: #1e1e24;
+    }
+
+    .key-btn.absent {
+      background-color: #636369;
+      color: #ffffff;
+    }
+
+    /* Toast Message */
+    .toast-banner {
+      position: fixed;
+      top: calc(58px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background-color: #ffffff;
+      color: #1e1e24;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= WIN / COMPLETE SCREEN ================= */
+    .win-body {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(28px, 5dvh, 56px) clamp(24px, 5.8vw, 44px) clamp(28px, 5dvh, 56px);
+    }
+
+    .win-counter {
+      font-size: clamp(15px, 3.6vw, 18px);
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .win-title {
+      font-size: clamp(34px, 8vw, 48px);
+      margin-bottom: 14px;
+    }
+
+    .win-desc {
+      font-size: clamp(16px, 3.9vw, 21px);
+      line-height: 1.48;
+      color: var(--text-primary);
+    }
+
+    .win-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .circle-3d-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-color: var(--pill-bg);
+      color: var(--pill-text);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 4px 5px 0px var(--pill-shadow);
+      transition: transform 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .circle-3d-btn:active {
+      transform: translate(2px, 3px);
+    }
+
+    /* ================= STATISTICS / HISTORY SCREEN ================= */
+    .stats-body {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 10px clamp(18px, 4.8vw, 32px) 8px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stats-top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .home-text-btn {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(13.5px, 3.1vw, 15.5px);
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .stats-heading {
+      font-size: clamp(26px, 6vw, 36px);
+      margin-bottom: 12px;
+    }
+
+    .stats-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(8px, 2vw, 14px);
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background-color: var(--bg-secondary);
+      border-radius: 16px;
+      padding: clamp(12px, 1.8dvh, 20px) 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 86px;
+    }
+
+    .stat-value {
+      font-size: clamp(24px, 5.5vw, 32px);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: clamp(9px, 2.1vw, 11px);
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.3px;
+    }
+
+    .games-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .games-section-title {
+      font-size: clamp(14.5px, 3.4vw, 17.5px);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .device-history-badge {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .games-split-layout {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .games-list-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: clamp(200px, 32dvh, 360px);
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .game-history-row {
+      background-color: var(--bg-secondary);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .game-history-row.selected {
+      background-color: var(--bg-card-hover);
+      border-color: var(--text-secondary);
+    }
+
+    .gh-left-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .gh-word {
+      font-size: clamp(13px, 3vw, 14.5px);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .gh-meta-sub {
+      font-size: 9px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gh-time-meta {
+      text-align: right;
+      font-size: 9.5px;
+      line-height: 1.25;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .gh-time-meta strong {
+      display: block;
+      font-size: 11px;
+      color: var(--text-primary);
+    }
+
+    .history-detail-popup {
+      width: clamp(168px, 39vw, 225px);
+      flex-shrink: 0;
+      background-color: var(--bg-primary);
+      border: 2px solid #8e8e93;
+      border-radius: 20px;
+      padding: 11px 12px 13px;
+      display: none;
+      flex-direction: column;
+      animation: popupFadeIn 0.22s ease;
+    }
+
+    .history-detail-popup.visible {
+      display: flex;
+    }
+
+    @keyframes popupFadeIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .popup-mini-title {
+      font-size: 9.5px;
+      text-align: center;
+      margin-bottom: 5px;
+      color: var(--text-primary);
+    }
+
+    .popup-word-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .popup-mode-sub {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .popup-avg-label {
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .popup-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .popup-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+
+    .popup-bar-track {
+      flex: 1;
+      height: 8px;
+      background-color: var(--bar-track);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .popup-bar-pill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .empty-history-msg {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding: 12px 4px;
+    }
+
+    /* ================= MODALS WITH BACKDROP BLUR & CUSTOM UI THEME ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 15, 20, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+      animation: backdropFade 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @keyframes backdropFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: clamp(350px, 88vw, 450px);
+      max-height: 90dvh;
+      overflow-y: auto;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      border: 2px solid var(--text-primary);
+      border-radius: 24px;
+      padding: 16px 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      animation: modalScaleIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalScaleIn {
+      from { opacity: 0; transform: scale(0.93) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 9px;
+      margin-bottom: 11px;
+      border-bottom: 1.5px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-size: 19px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-size: 26px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 4px;
+    }
+
+    .rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .rule-example {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--bg-secondary);
+      border: 1.5px solid var(--border-color);
+      padding: 7px 10px;
+      border-radius: 12px;
+    }
+
+    .mini-tile {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      font-family: 'DynaPuff', cursive;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1e1e24;
+      flex-shrink: 0;
+    }
+
+    /* Exit Confirmation Modal Details */
+    .exit-desc-text {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .exit-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .exit-actions-row .pill-3d-btn {
+      margin-bottom: 0;
+      padding: 11px 14px;
+      font-size: 14.5px;
+    }
+
+    /* Multiplayer Pre-Game Pop-up */
+    .mp-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .time-options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .time-opt-btn {
+      padding: 7px 6px;
+      border-radius: 12px;
+      border: 2px solid var(--text-primary);
+      background-color: transparent;
+      color: var(--text-primary);
+      font-family: 'DynaPuff', cursive;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .time-opt-btn.selected {
+      background-color: var(--theme-accent-bg);
+      border-color: var(--theme-accent-bg);
+      color: var(--theme-accent-text);
+      box-shadow: 0 3px 0 var(--theme-accent-shadow);
+    }
+
+    .team-code-box {
+      background-color: var(--bg-secondary);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 11px;
+    }
+
+    .code-display-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .team-code-digits {
+      font-family: 'DynaPuff', cursive;
+      font-size: 24px;
+      letter-spacing: 6px;
+      color: var(--text-primary);
+    }
+
+    .net-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .net-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #ebd434;
+    }
+
+    .net-dot.online {
+      background-color: #4ab51c;
+      box-shadow: 0 0 6px rgba(74, 181, 28, 0.7);
+    }
+
+    .small-action-btn {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      border: 1.5px solid var(--text-primary);
+      border-radius: 9px;
+      padding: 5px 11px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 2-Player Room Roster Visual with Seat-Locked Rename & Grouped Color Picker */
+    .mp-lobby-slots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .mp-slot-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8px 9px;
+      border-radius: 12px;
+      background-color: var(--bg-primary);
+      border: 2px solid var(--p1-color);
+      font-size: 11px;
+      min-width: 0;
+      transition: border-color 0.25s ease, opacity 0.25s ease;
+    }
+
+    .mp-slot-card.slot-p2-card {
+      border-color: var(--p2-color);
+    }
+
+    .mp-slot-card.slot-p2-empty {
+      border: 2px dashed var(--text-muted);
+      opacity: 0.78;
+    }
+
+    .mp-slot-card.slot-p2-ready {
+      border: 2px solid var(--p2-color);
+      opacity: 1;
+    }
+
+    .mp-slot-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .mp-slot-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .name-edit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      border-bottom: 1px dashed var(--border-color);
+      padding-bottom: 2px;
+      margin-bottom: 4px;
+    }
+
+    .name-edit-row.locked-field {
+      border-bottom-color: transparent;
+      opacity: 0.78;
+    }
+
+    .mp-name-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: 'Poppins', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 0;
+      min-width: 0;
+    }
+
+    .mp-name-input:disabled {
+      color: var(--text-secondary);
+      cursor: not-allowed;
+      opacity: 0.9;
+    }
+
+    .status-color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .slot-status-text {
+      flex: 1;
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .color-group-trigger {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 2px solid var(--text-primary);
+      box-shadow: 0 0 0 1.5px var(--bg-primary), 0 2px 5px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, opacity 0.2s ease, background-color 0.2s ease;
+    }
+
+    .color-group-trigger:active {
+      transform: scale(0.86);
+    }
+
+    .color-group-trigger.locked-color-trigger {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .color-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      background-color: var(--bg-primary);
+      border: 2px solid var(--text-primary);
+      border-radius: 14px;
+      padding: 8px;
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      z-index: 55;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+      animation: popupFadeIn 0.16s ease;
+    }
+
+    .color-popover.p1-popover {
+      left: 0;
+    }
+
+    .color-popover.p2-popover {
+      right: 0;
+    }
+
+    .color-popover.open {
+      display: grid;
+    }
+
+    .color-swatch-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+      flex-shrink: 0;
+    }
+
+    .color-swatch-btn:active {
+      transform: scale(0.86);
+    }
+
+    .color-swatch-btn.selected-swatch {
+      border-color: var(--text-primary);
+      transform: scale(1.12);
+      box-shadow: 0 0 0 1.5px var(--bg-primary);
+    }
+
+    .color-swatch-btn.taken-swatch {
+      opacity: 0.28;
+    }
+
+    .code-input-4 {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 2px solid var(--tile-border);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'DynaPuff', cursive;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 6px;
+    }
+
+    .code-input-4::placeholder {
+      font-family: 'Poppins', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .mp-modal-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .mp-modal-actions-row .pill-3d-btn {
+      margin-bottom: 0;
+      padding: 11px 12px;
+      font-size: 13.5px;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Toast Notification -->
+    <div id="toast" class="toast-banner">Word not found</div>
+
+    <!-- Watermark Book Vectors -->
+    <div class="watermark-layer" aria-hidden="true">
+      <svg width="170" height="170" viewBox="0 0 100 100" style="top: 13%; right: -10px; transform: rotate(22deg);">
+        <rect x="20" y="12" width="60" height="76" rx="5" />
+        <line x1="28" y1="12" x2="28" y2="88" />
+        <line x1="36" y1="28" x2="68" y2="28" />
+      </svg>
+      <svg width="160" height="160" viewBox="0 0 100 100" style="top: 41%; left: -18px;">
+        <path d="M50 28 C36 20, 16 22, 10 28 L10 80 C16 74, 36 72, 50 80 C64 72, 84 74, 90 80 L90 28 C84 22, 64 20, 50 28 Z" />
+        <line x1="50" y1="28" x2="50" y2="80" />
+      </svg>
+      <svg width="130" height="130" viewBox="0 0 100 100" style="bottom: 18%; left: 32%; transform: rotate(24deg);">
+        <rect x="22" y="14" width="56" height="72" rx="5" />
+        <line x1="30" y1="14" x2="30" y2="86" />
+      </svg>
+      <svg width="110" height="110" viewBox="0 0 100 100" style="bottom: 16%; right: -14px; transform: rotate(-28deg);">
+        <rect x="22" y="14" width="56" height="72" rx="5" />
+      </svg>
+    </div>
+
+    <!-- ==================== LEFT SLIDE-OUT DRAWER MENU ==================== -->
+    <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeSideDrawerOnBg(event)">
+      <aside class="side-drawer" aria-label="Navigation Menu">
+        <div>
+          <div class="drawer-top-header">
+            <span class="display-font drawer-brand-title">WORD.WOK</span>
+            <button type="button" class="drawer-close-btn" onclick="closeSideDrawer()" aria-label="Close Menu">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <nav class="drawer-nav-list">
+            <button type="button" class="drawer-nav-item" onclick="closeSideDrawer(); showScreen('screen-home');">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+              <span id="drawer-home">Home</span>
+            </button>
+
+            <button type="button" class="drawer-nav-item" onclick="closeSideDrawer(); startSoloGame();">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+                <polygon points="5 3 20 12 5 21 5 3" />
+              </svg>
+              <span id="drawer-play">Play Game (5 Words)</span>
+            </button>
+
+            <button type="button" class="drawer-nav-item" onclick="closeSideDrawer(); openMultiplayerLobby();">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              <span id="drawer-multi">Multiplayer (2 Players)</span>
+            </button>
+
+            <button type="button" class="drawer-nav-item" onclick="closeSideDrawer(); openStatsScreen();">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg>
+              <span id="drawer-stats">Statistics &amp; History</span>
+            </button>
+
+            <button type="button" class="drawer-nav-item" onclick="closeSideDrawer(); openModal('modal-rules');">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <span id="drawer-rules">Game Rules</span>
+            </button>
+
+            <button type="button" class="drawer-nav-item" onclick="toggleLanguage();">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10" />
+                <polyline points="1 20 1 14 7 14" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+              </svg>
+              <span id="drawer-lang">Switch Language (EN / ID)</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="drawer-id-card">
+          <div><span id="drawer-pid-label">Player ID:</span> <strong id="drawer-player-id">WOK-849201</strong></div>
+          <div><span id="drawer-games-label">Games Played:</span> <strong id="drawer-games-count">#0</strong></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ==================== 1. HOME SCREEN ==================== -->
+    <section id="screen-home" class="screen active">
+      <header class="top-bar">
+        <button type="button" class="icon-btn" onclick="openSideDrawer()" aria-label="Menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+
+        <div class="brand-header">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 4 L26 9 L12 23 L6 25 L8 19 Z" />
+            <path d="M4 27 C9 25, 16 28, 25 27" />
+          </svg>
+          <span class="display-font brand-title-sm">WORD.WOK</span>
+        </div>
+
+        <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="Toggle Theme">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="lang-row">
+        <button type="button" class="lang-pill" onclick="toggleLanguage()" id="home-lang-btn">
+          <span id="home-lang-code">EN</span>
+          <span id="home-lang-flag"></span>
+        </button>
+      </div>
+
+      <main class="home-body">
+        <div>
+          <h1 class="display-font hero-title">WORD.WOK</h1>
+          <p class="hero-desc" id="home-desc">
+            A website-based educational game designed to help players learn and improve their english language skills in a fun and interactive way.
+          </p>
+          <button type="button" class="history-link" id="home-history-link" onclick="openStatsScreen()">HISTORY</button>
+        </div>
+
+        <div class="wewok-section" id="wewok-section">
+          <div class="wewok-slider" id="wewok-slider">
+            <div class="wewok-grid" id="wewok-grid">
+              <button type="button" class="wewok-box" data-idx="0"><span>WE</span></button>
+              <button type="button" class="wewok-box" data-idx="1"><span>WOK</span></button>
+              <button type="button" class="wewok-box" data-idx="2"><span>DE</span></button>
+              <button type="button" class="wewok-box" data-idx="3"><span>TOK</span></button>
+            </div>
+          </div>
+          <span class="inspiration-text" id="home-inspiration">Inspiration by: Jokowi</span>
+        </div>
+
+        <div class="home-actions-wrap">
+          <div class="buttons-col">
+            <p class="subtitle-hint" id="home-subtitle">A mysterious sentence<br>game</p>
+
+            <button type="button" class="pill-3d-btn" onclick="startSoloGame()">
+              <span id="btn-play-text">Play game</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <polygon points="5 3 20 12 5 21 5 3" />
+              </svg>
+            </button>
+
+            <button type="button" class="pill-3d-btn" onclick="openMultiplayerLobby()">
+              <span id="btn-multi-text">Multiplayer</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Calendar Rules Trigger with Dynamic Date -->
+          <button type="button" class="calendar-badge" onclick="openModal('modal-rules')" aria-label="Game Rules">
+            <svg width="52" height="52" viewBox="0 0 64 64" fill="none">
+              <rect x="10" y="14" width="44" height="40" rx="6" stroke="#1e1e24" stroke-width="3" fill="#ffffff" />
+              <line x1="10" y1="24" x2="54" y2="24" stroke="#1e1e24" stroke-width="2.5" />
+              <path d="M20 10 v7 M32 10 v7 M44 10 v7" stroke="#1e1e24" stroke-width="3" stroke-linecap="round" />
+              <rect x="24" y="29" width="5" height="4" stroke="#1e1e24" stroke-width="1.8" />
+              <rect x="33" y="29" width="5" height="4" stroke="#1e1e24" stroke-width="1.8" />
+              <rect x="42" y="29" width="5" height="4" stroke="#1e1e24" stroke-width="1.8" />
+              <rect x="16" y="36" width="5" height="4" stroke="#1e1e24" stroke-width="1.8" />
+              <rect x="24" y="36" width="5" height="4" stroke="#1e1e24" stroke-width="1.8" />
+              <line x1="33" y1="37" x2="38" y2="37" stroke="#1e1e24" stroke-width="2" />
+              <rect x="16" y="43" width="5" height="4" stroke="#1e1e24" stroke-width="1.8" />
+              <rect x="24" y="43" width="5" height="4" stroke="#1e1e24" stroke-width="1.8" />
+              <text id="calendar-day-num" x="43" y="48" text-anchor="middle" fill="#1e1e24" font-family="Poppins, sans-serif" font-weight="700" font-size="15">10</text>
+            </svg>
+          </button>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <div>
+          <div id="footer-creator">Create by: Gandi</div>
+          <div>Version 4.9.3 (603)</div>
+        </div>
+        <div class="display-font footer-brand">WORD.WOK</div>
+        <div class="footer-links">
+          <button type="button" onclick="openModal('modal-rules')" id="footer-desc-btn">Description</button>
+          <span>•</span>
+          <button type="button" onclick="openModal('modal-support')" id="footer-supp-btn">Support</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== 2. SOLO GAMEPLAY SCREEN ==================== -->
+    <section id="screen-game" class="screen">
+      <header class="game-top-bar">
+        <button type="button" class="icon-btn" onclick="openExitConfirm('solo')" aria-label="Back to Home">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+          </svg>
+        </button>
+
+        <div class="display-font timer-display" id="game-timer">0 : 00</div>
+
+        <div class="display-font brand-title-sm">WORD.WOK</div>
+      </header>
+
+      <div class="game-main">
+        <div class="board-area">
+          <div class="grid-container" id="word-grid"></div>
+
+          <div class="side-progress-col">
+            <span class="q-counter" id="question-counter">1/5</span>
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <button type="button" class="icon-btn" onclick="openModal('modal-rules')" aria-label="Game Rules">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="mid-status-row">
+          <div class="question-bars-box">
+            <div class="question-header-row">
+              <div class="question-label" id="question-list-title">Question</div>
+              <span class="question-scale-hint">0s — 3:00</span>
+            </div>
+            <div class="q-bar-list" id="q-bar-list"></div>
+          </div>
+
+          <div class="hint-controls">
+            <div class="key-status">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="7.5" cy="15.5" r="5.5" />
+                <path d="m21 2-9.6 9.6" />
+                <path d="m15.5 7.5 3 3L22 7l-3-3" />
+              </svg>
+              <span id="key-counter">3/3</span>
+            </div>
+
+            <div class="bulb-wrapper">
+              <span class="bulb-caption" id="bulb-caption-text">if you feel stupid click this</span>
+              <div class="bulb-row">
+                <svg width="32" height="26" viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                  <path d="M8 2 C4 14, 16 24, 34 22" />
+                  <polyline points="29 18 35 22 29 26" />
+                </svg>
+                <button type="button" class="bulb-btn" onclick="useHintKey()" aria-label="Use Hint Key">
+                  <svg width="29" height="33" viewBox="0 0 24 24" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18h6" />
+                    <path d="M10 22h4" />
+                    <path d="M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.3 1 2.3h6c0-1 .3-1.7 1-2.3A7 7 0 0 0 12 2z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="keyboard" id="solo-keyboard"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2B. MULTIPLAYER GAMEPLAY SCREEN ==================== -->
+    <section id="screen-multiplayer" class="screen">
+      <header class="game-top-bar">
+        <button type="button" class="icon-btn" onclick="openExitConfirm('multiplayer')" aria-label="Back to Home">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+          </svg>
+        </button>
+
+        <div class="display-font timer-display" id="mp-total-timer">0 : 00</div>
+
+        <div class="display-font brand-title-sm">WORD.WOK</div>
+      </header>
+
+      <div class="game-main">
+        <!-- Grid Area -->
+        <div class="board-area">
+          <div class="mp-left-col">
+            <button type="button" class="bulb-btn" onclick="useMpHintKey()" aria-label="Use Hint Key">
+              <svg width="26" height="30" viewBox="0 0 24 24" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18h6" />
+                <path d="M10 22h4" />
+                <path d="M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.3 1 2.3h6c0-1 .3-1.7 1-2.3A7 7 0 0 0 12 2z" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="grid-scroll-wrap" id="mp-grid-scroll">
+            <div class="grid-container" id="mp-word-grid"></div>
+          </div>
+
+          <div class="side-progress-col">
+            <span class="q-counter" id="mp-round-counter">1/8</span>
+            <div class="progress-track" style="height: clamp(95px, 16dvh, 160px);">
+              <div class="progress-fill" id="mp-progress-fill" style="height: 12.5%;"></div>
+            </div>
+            <div class="mp-side-key">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="7.5" cy="15.5" r="5.5" />
+                <path d="m21 2-9.6 9.6" />
+                <path d="m15.5 7.5 3 3L22 7l-3-3" />
+              </svg>
+              <span id="mp-active-key-counter">3/3</span>
+            </div>
+            <button type="button" class="icon-btn" onclick="openModal('modal-mp-rules')" aria-label="Multiplayer Rules">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Player 1 - Turn Countdown - Player 2 -->
+        <div class="mp-players-section">
+          <div class="mp-cards-row">
+            <div class="mp-player-col">
+              <div class="mp-top-meta">
+                <div class="mp-dots" id="mp-p1-dots">
+                  <span class="mp-dot"></span>
+                  <span class="mp-dot"></span>
+                  <span class="mp-dot"></span>
+                  <span class="mp-dot"></span>
+                </div>
+                <span class="mp-mini-key-pill">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="7.5" cy="15.5" r="5.5" />
+                    <path d="m21 2-9.6 9.6" />
+                  </svg>
+                  <span id="mp-p1-keys-text">3/3</span>
+                </span>
+              </div>
+
+              <div class="mp-player-box p1-box active-turn-p1" id="mp-p1-box" onclick="promptRenamePlayer(1)">
+                <svg id="mp-p1-avatar-svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#e52525" stroke-width="1.8" style="flex-shrink:0;">
+                  <circle cx="12" cy="12" r="10" />
+                  <circle cx="12" cy="9" r="3" />
+                  <path d="M6.5 19c1.5-3 9.5-3 11 0" />
+                </svg>
+                <span id="mp-p1-label">Player 1</span>
+              </div>
+            </div>
+
+            <div class="mp-turn-timer" id="mp-turn-countdown">35</div>
+
+            <div class="mp-player-col right">
+              <div class="mp-top-meta">
+                <span class="mp-mini-key-pill">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="7.5" cy="15.5" r="5.5" />
+                    <path d="m21 2-9.6 9.6" />
+                  </svg>
+                  <span id="mp-p2-keys-text">3/3</span>
+                </span>
+                <div class="mp-dots" id="mp-p2-dots">
+                  <span class="mp-dot"></span>
+                  <span class="mp-dot"></span>
+                  <span class="mp-dot"></span>
+                  <span class="mp-dot"></span>
+                </div>
+              </div>
+
+              <div class="mp-player-box p2-box" id="mp-p2-box" onclick="promptRenamePlayer(2)">
+                <svg id="mp-p2-avatar-svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8" style="flex-shrink:0;">
+                  <circle cx="12" cy="12" r="10" />
+                  <circle cx="12" cy="9" r="3" />
+                  <path d="M6.5 19c1.5-3 9.5-3 11 0" />
+                </svg>
+                <span id="mp-p2-label">Player 2</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mp-time-track">
+            <div class="mp-time-fill" id="mp-turn-bar"></div>
+          </div>
+        </div>
+
+        <div class="keyboard" id="mp-keyboard"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. COMPLETION SCREEN ==================== -->
+    <section id="screen-win" class="screen">
+      <div class="win-body">
+        <div>
+          <div class="win-counter" id="win-counter-text">5/5</div>
+          <h1 class="display-font win-title" id="win-title-text">Awesome</h1>
+          <p class="win-desc" id="win-desc-text">
+            You’ve done an excellent job completing the word puzzle. Your ability to assemble and discover words is clearly sharp. Keep honing your vocabulary in the next levels!
+          </p>
+        </div>
+
+        <div class="win-actions">
+          <button type="button" class="circle-3d-btn" onclick="shareResult()" aria-label="Share Result">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+          </button>
+
+          <button type="button" class="pill-3d-btn" style="margin-bottom: 0; max-width: 240px;" onclick="handleWinBackHome()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span id="win-back-text">Back</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. STATISTICS / HISTORY SCREEN ==================== -->
+    <section id="screen-stats" class="screen">
+      <header class="top-bar">
+        <button type="button" class="icon-btn" onclick="openSideDrawer()" aria-label="Menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+
+        <div class="brand-header">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 4 L26 9 L12 23 L6 25 L8 19 Z" />
+            <path d="M4 27 C9 25, 16 28, 25 27" />
+          </svg>
+          <span class="display-font brand-title-sm">WORD.WOK</span>
+        </div>
+
+        <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="Toggle Theme">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="stats-body">
+        <div class="stats-top-nav">
+          <button type="button" class="home-text-btn" id="stats-home-btn" onclick="showScreen('screen-home')">HOME</button>
+          <button type="button" class="lang-pill" onclick="toggleLanguage()">
+            <span id="stats-lang-code">EN</span>
+            <span id="stats-lang-flag"></span>
+          </button>
+        </div>
+
+        <h2 class="display-font stats-heading" id="stats-title">STATISTICS</h2>
+
+        <div class="stats-cards-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-played">0</div>
+            <div class="stat-label" id="lbl-played">GAME PLAYED</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-won">0</div>
+            <div class="stat-label" id="lbl-won">GAMES WON</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-winpct">0</div>
+            <div class="stat-label" id="lbl-winpct">% OF YOUR WINS</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-losses">0</div>
+            <div class="stat-label" id="lbl-losses">GAME LOSSES</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-avgtime">0:00</div>
+            <div class="stat-label" id="lbl-avgtime">Average time</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-streak">0</div>
+            <div class="stat-label" id="lbl-streak">MAX STREAK</div>
+          </div>
+        </div>
+
+        <div class="games-header-row">
+          <div class="games-section-title" id="games-section-label">GAMES</div>
+          <span class="device-history-badge" id="device-history-badge">Saved on This Device</span>
+        </div>
+
+        <div class="games-split-layout">
+          <div class="games-list-col" id="games-history-list"></div>
+
+          <div class="history-detail-popup" id="history-detail-popup">
+            <div class="display-font popup-mini-title" id="popup-stats-header">STATISTICS</div>
+            <div class="popup-word-title" id="popup-word-name">WORLD</div>
+            <div class="popup-mode-sub" id="popup-mode-sub">SOLO • WON</div>
+            <div class="popup-avg-label" id="popup-avg-label">Avg time :</div>
+            <div class="popup-bars" id="popup-bars-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="app-footer">
+        <div>
+          <div id="footer-creator-2">Create by: Gandi</div>
+          <div>Version 4.9.3 (603)</div>
+        </div>
+        <div class="display-font footer-brand">WORD.WOK</div>
+        <div class="footer-links">
+          <button type="button" onclick="openModal('modal-rules')" id="footer-desc-btn-2">Description</button>
+          <span>•</span>
+          <button type="button" onclick="openModal('modal-support')" id="footer-supp-btn-2">Support</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== MODALS (ALL WITH FULL-SCREEN BACKDROP BLUR) ==================== -->
+    <!-- Gameplay Back / Exit Confirmation Modal -->
+    <div id="modal-exit-confirm" class="modal-backdrop">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 class="display-font modal-title" id="exit-modal-title">Keluar Permainan?</h3>
+          <button type="button" class="modal-close" onclick="resumeGameFromExitModal()" aria-label="Close">&times;</button>
+        </div>
+        <p class="exit-desc-text" id="exit-modal-desc">
+          Permainan masih berlangsung. Jika kamu keluar sekarang, progres permainan saat ini akan dibatalkan dan tidak tersimpan ke riwayat.
+        </p>
+        <div class="exit-actions-row">
+          <button type="button" class="pill-3d-btn secondary-outline" onclick="resumeGameFromExitModal()" id="exit-continue-btn">
+            Lanjut
+          </button>
+          <button type="button" class="pill-3d-btn" onclick="confirmLeaveActiveGame()" id="exit-leave-btn">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Solo Rules Modal -->
+    <div id="modal-rules" class="modal-backdrop" onclick="closeModalOnBg(event, 'modal-rules')">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 class="display-font modal-title" id="rules-modal-title">Game Rules</h3>
+          <button type="button" class="modal-close" onclick="closeModal('modal-rules')">&times;</button>
+        </div>
+        <div class="rules-list" id="rules-modal-content"></div>
+      </div>
+    </div>
+
+    <!-- Multiplayer Rules Modal -->
+    <div id="modal-mp-rules" class="modal-backdrop" onclick="closeModalOnBg(event, 'modal-mp-rules')">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 class="display-font modal-title" id="mp-rules-title">Multiplayer Rules</h3>
+          <button type="button" class="modal-close" onclick="closeModal('modal-mp-rules')">&times;</button>
+        </div>
+        <div class="rules-list" id="mp-rules-content"></div>
+      </div>
+    </div>
+
+    <!-- Multiplayer Pre-Game Lobby Pop-up -->
+    <div id="modal-multiplayer" class="modal-backdrop" onclick="closeModalOnBg(event, 'modal-multiplayer')">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 class="display-font modal-title" id="mp-modal-title">Multiplayer</h3>
+          <button type="button" class="modal-close" onclick="closeMultiplayerLobbyModal()">&times;</button>
+        </div>
+
+        <span class="mp-section-label" id="mp-time-label">Thinking Time per Turn (Seconds)</span>
+        <div class="time-options-grid">
+          <button type="button" class="time-opt-btn selected" data-sec="35" onclick="selectMpTime(35)">35s</button>
+          <button type="button" class="time-opt-btn" data-sec="45" onclick="selectMpTime(45)">45s</button>
+          <button type="button" class="time-opt-btn" data-sec="60" onclick="selectMpTime(60)">60s</button>
+        </div>
+
+        <div class="team-code-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span class="mp-section-label" style="margin-bottom:0;" id="mp-invite-label">Team Code (Max 2 Players)</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="net-status-pill" id="mp-net-pill">
+                <span class="net-dot" id="mp-net-dot"></span>
+                <span id="mp-net-text">Connecting...</span>
+              </span>
+              <span id="mp-room-count-badge" style="font-size:11px; font-weight:700; color:var(--text-secondary);">1/2</span>
+            </div>
+          </div>
+
+          <div class="code-display-row">
+            <span class="team-code-digits" id="mp-generated-code">8940</span>
+            <button type="button" class="small-action-btn" onclick="copyTeamCode()" id="mp-copy-btn">Copy</button>
+          </div>
+
+          <div class="mp-lobby-slots">
+            <!-- Player 1 Slot -->
+            <div class="mp-slot-card" id="mp-slot1-card">
+              <div class="mp-slot-top">
+                <svg id="mp-slot1-avatar" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#e52525" stroke-width="2" style="flex-shrink:0;">
+                  <circle cx="12" cy="12" r="10" />
+                  <circle cx="12" cy="9" r="3" />
+                  <path d="M6.5 19c1.5-3 9.5-3 11 0" />
+                </svg>
+                <div class="mp-slot-info">
+                  <div class="name-edit-row" id="mp-p1-edit-row">
+                    <input type="text" id="mp-p1-name-input" class="mp-name-input" maxlength="12" value="Player 1" oninput="handlePlayerNameChange(1, this.value)" onblur="finalizePlayerName(1)" />
+                    <span id="mp-p1-field-icon" style="display:flex;align-items:center;flex-shrink:0;"></span>
+                  </div>
+                  <div class="status-color-row">
+                    <span id="mp-slot1-status" class="slot-status-text">Ready (3 Keys)</span>
+                    <button type="button" class="color-group-trigger" id="mp-p1-color-btn" onclick="toggleColorPopover(event, 1)" aria-label="Choose Player 1 Color"></button>
+                  </div>
+                </div>
+              </div>
+              <div class="color-popover p1-popover" id="mp-p1-popover"></div>
+            </div>
+
+            <!-- Player 2 Slot -->
+            <div class="mp-slot-card slot-p2-card slot-p2-empty" id="mp-slot2-card">
+              <div class="mp-slot-top">
+                <svg id="mp-slot2-avatar" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" style="flex-shrink:0;">
+                  <circle cx="12" cy="12" r="10" />
+                  <circle cx="12" cy="9" r="3" />
+                  <path d="M6.5 19c1.5-3 9.5-3 11 0" />
+                </svg>
+                <div class="mp-slot-info">
+                  <div class="name-edit-row locked-field" id="mp-p2-edit-row">
+                    <input type="text" id="mp-p2-name-input" class="mp-name-input" maxlength="12" value="Player 2" disabled oninput="handlePlayerNameChange(2, this.value)" onblur="finalizePlayerName(2)" />
+                    <span id="mp-p2-field-icon" style="display:flex;align-items:center;flex-shrink:0;"></span>
+                  </div>
+                  <div class="status-color-row">
+                    <span id="mp-slot2-status" class="slot-status-text">Waiting...</span>
+                    <button type="button" class="color-group-trigger locked-color-trigger" id="mp-p2-color-btn" onclick="toggleColorPopover(event, 2)" aria-label="Choose Player 2 Color"></button>
+                  </div>
+                </div>
+              </div>
+              <div class="color-popover p2-popover" id="mp-p2-popover"></div>
+            </div>
+          </div>
+
+          <input type="text" id="mp-join-input" class="code-input-4" maxlength="4" inputmode="numeric" pattern="[0-9]*" oninput="handleJoinCodeInput(this)" placeholder="Enter code from other device" />
+        </div>
+
+        <div class="mp-modal-actions-row">
+          <button type="button" class="pill-3d-btn secondary-outline" onclick="joinWithTeamCode()" id="mp-join-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+            <span id="mp-join-btn-text">Join</span>
+          </button>
+
+          <button type="button" class="pill-3d-btn locked-btn" onclick="attemptStartMultiplayerMatch()" id="mp-start-btn">
+            <span id="mp-start-btn-text">Start Game</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+              <polygon points="5 3 20 12 5 21 5 3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Support Modal -->
+    <div id="modal-support" class="modal-backdrop" onclick="closeModalOnBg(event, 'modal-support')">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 class="display-font modal-title" id="supp-modal-title">Support</h3>
+          <button type="button" class="modal-close" onclick="closeModal('modal-support')">&times;</button>
+        </div>
+        <p style="font-size: 13px; line-height: 1.5; color: var(--text-secondary);" id="supp-modal-desc">
+          WORD.WOK v4.9.3 — Educational 5-letter word puzzle game with Solo and 2-Player Multiplayer modes.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==================== REAL-TIME VIEWPORT HEIGHT SYNC (PREVENTS BOTTOM CLIPPING) ==================== */
+    function syncViewportHeight() {
+      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      if (vh && vh > 0) {
+        document.documentElement.style.setProperty('--app-height', `${Math.round(vh)}px`);
+      }
+    }
+    syncViewportHeight();
+    window.addEventListener('resize', syncViewportHeight);
+    window.addEventListener('orientationchange', () => setTimeout(syncViewportHeight, 120));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewportHeight);
+    }
+
+    /* ==================== SVG FLAGS & SMALL ICONS ==================== */
+    const FLAG_EN = `<svg width="20" height="14" viewBox="0 0 60 36" style="border-radius:2px;display:block;">
+      <rect width="60" height="36" fill="#012169"/>
+      <path d="M0,0 L60,36 M60,0 L0,36" stroke="#fff" stroke-width="6"/>
+      <path d="M0,0 L60,36 M60,0 L0,36" stroke="#C8102E" stroke-width="3"/>
+      <path d="M30,0 v36 M0,18 h60" stroke="#fff" stroke-width="10"/>
+      <path d="M30,0 v36 M0,18 h60" stroke="#C8102E" stroke-width="6"/>
+    </svg>`;
+
+    const FLAG_ID = `<svg width="20" height="14" viewBox="0 0 60 36" style="border-radius:2px;display:block;border:0.5px solid #ccc;">
+      <rect width="60" height="18" fill="#CE1126"/>
+      <rect y="18" width="60" height="18" fill="#FFFFFF"/>
+    </svg>`;
+
+    const ICON_PENCIL = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="opacity:0.7;">
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+    </svg>`;
+
+    const ICON_LOCK = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="opacity:0.65;">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>`;
+
+    /* ==================== PLAYER COLOR PALETTE ==================== */
+    const PLAYER_COLORS = [
+      { id: 'red',    hex: '#e52525', rgb: '229, 37, 37' },
+      { id: 'blue',   hex: '#2563eb', rgb: '37, 99, 235' },
+      { id: 'green',  hex: '#16a34a', rgb: '22, 163, 74' },
+      { id: 'purple', hex: '#9333ea', rgb: '147, 51, 234' },
+      { id: 'orange', hex: '#ea580c', rgb: '234, 88, 12' },
+      { id: 'pink',   hex: '#db2777', rgb: '219, 39, 119' },
+      { id: 'cyan',   hex: '#0891b2', rgb: '8, 145, 178' },
+      { id: 'amber',  hex: '#d97706', rgb: '217, 119, 6' }
+    ];
+
+    /* ==================== TRANSLATIONS ==================== */
+    const I18N = {
+      en: {
+        homeDesc: "A website-based educational game designed to help players learn and improve their english language skills in a fun and interactive way.",
+        historyLink: "HISTORY",
+        inspiration: "Inspiration by: Jokowi",
+        subtitle: "A mysterious sentence<br>game",
+        playGame: "Play game",
+        multiplayer: "Multiplayer",
+        creator: "Create by: Gandi",
+        description: "Description",
+        support: "Support",
+        question: "Question",
+        bulbCaption: "if you feel stupid click this",
+        winTitle: "Awesome",
+        winDesc: "You’ve done an excellent job completing the word puzzle. Your ability to assemble and discover words is clearly sharp. Keep honing your vocabulary in the next levels!",
+        back: "Back",
+        homeBtn: "HOME",
+        statsTitle: "STATISTICS",
+        gamePlayed: "GAME PLAYED",
+        gamesWon: "GAMES WON",
+        winPct: "% OF YOUR WINS",
+        gameLosses: "GAME LOSSES",
+        avgTime: "Average time",
+        maxStreak: "MAX STREAK",
+        gamesHeader: "GAMES",
+        deviceHistoryBadge: "Saved on This Device",
+        avgTimeShort: "Avg time",
+        avgTimeColon: "Avg time :",
+        noGames: "No games played on this device yet. Start playing to record your activity!",
+        statusWon: "WON",
+        statusLoss: "LOSS",
+        exitTitle: "Exit Game?",
+        exitContinue: "Continue",
+        exitLeave: "Exit",
+        exitDescSolo: "Your game is still in progress. If you exit now, current progress will be cancelled and will not be saved to history.",
+        exitDescMp: "A multiplayer match is currently in progress. If you exit now, the match will be cancelled, will not be saved to history, and player names will reset to Player 1 & Player 2.",
+        wordNotFound: "Word not found",
+        notEnoughLetters: "Not enough letters",
+        noKeysLeft: "No keys left (0/3)",
+        allLettersRevealed: "All letters already revealed",
+        hintUsed: "1 letter revealed!",
+        solvedMsg: "Great!",
+        failedWordMsg: "Out of tries! Word was:",
+        copiedToast: "Copied to clipboard!",
+        rulesTitle: "Game Rules",
+        rulesHtml: `
+          <p>Guess the hidden <strong>5-letter word</strong> in <strong>6 tries</strong> across <strong>5 questions</strong>.</p>
+          <div class="rule-example">
+            <div class="mini-tile" style="background:#76e056;">W</div>
+            <span><strong>Green:</strong> Correct letter in the exact right spot.</span>
+          </div>
+          <div class="rule-example">
+            <div class="mini-tile" style="background:#ebd434;">O</div>
+            <span><strong>Yellow:</strong> Letter is in the word, but wrong spot.</span>
+          </div>
+          <div class="rule-example">
+            <div class="mini-tile" style="background:#d8d8dc;">S</div>
+            <span><strong>Gray:</strong> Letter is not in the word at all.</span>
+          </div>
+          <p><strong>Time Bars:</strong> Green (&lt; 1:00), Yellow (1:00 - 1:59), Red (2:00+). Tap the lightbulb to use one of your <strong>3 keys</strong>.</p>
+        `,
+        mpRulesTitle: "Multiplayer Rules",
+        mpRulesHtml: `
+          <p>Max <strong>2 players</strong> across 2 devices share the <strong>same hidden 5-letter word</strong> and take turns row by row using each player's chosen color. Each player gets <strong>3 keys</strong>.</p>
+          <p><strong>Turn Timer (35s / 45s / 60s):</strong> Submit a valid word before your countdown hits 0, or you lose immediately!</p>
+          <p><strong>Auto-Expanding Rows:</strong> If 6 rows fill up, a new row automatically appears below until the word is solved.</p>
+          <p><strong>Winning:</strong> First player to earn <strong>4 points</strong> (4 dots) wins the match!</p>
+        `,
+        drawerHome: "Home",
+        drawerPlay: "Play Game (5 Words)",
+        drawerMulti: "Multiplayer (2 Players)",
+        drawerStats: "Statistics & History",
+        drawerRules: "Game Rules",
+        drawerLang: "Switch Language (EN / ID)",
+        drawerPidLabel: "Player ID:",
+        drawerGamesLabel: "Games Played:",
+        mpTitle: "Multiplayer",
+        mpTimeLabel: "Thinking Time per Turn (Seconds)",
+        mpInviteLabel: "Team Code (Max 2 Players)",
+        mpCopy: "Copy",
+        mpJoin: "Join",
+        mpStart: "Start Game",
+        mpJoinPlaceholder: "Enter code from other device",
+        mpSlotReady: "Ready (3 Keys)",
+        mpSlotWaiting: "Waiting...",
+        mpNetOnline: "Online",
+        mpNetConnecting: "Connecting...",
+        mpNetOffline: "Reconnecting...",
+        mpNeedPlayer2: "Waiting for Player 2 from another device!",
+        mpOnlyHostStart: "Only Player 1 (Host) can start the match!",
+        mpInvalidCode: "Enter a 4-digit room code from another device!",
+        mpSelfJoinBlocked: "Cannot enter your own room code! Only another device can enter this code.",
+        mpRoomNotFound: "Room not found! Make sure the other device opened Multiplayer & is Online.",
+        mpRoomFull: "Room is full (Max 2 players)!",
+        mpJoiningToast: "Connecting to room...",
+        mpJoinedToast: "Connected! Customize your name & color.",
+        mpOpponentLeft: "Opponent left the match.",
+        mpWaitTurn: "Wait for opponent's turn!",
+        mpCannotEditOther: "You can only edit your own player!",
+        mpColorTaken: "Color already chosen by the other player!",
+        mpRenamePrompt: "Enter new name for",
+        mpPlayer1: "Player 1",
+        mpPlayer2: "Player 2",
+        mpPointFor: "Point for",
+        mpTimeUpWin: "ran out of time! Winner:",
+        mpWinTitleSuffix: "Wins!",
+        mpWinDescPoints: "completed all 4 points first and mastered the shared word puzzle!",
+        mpWinDescTimeout: "won the match because the opponent ran out of thinking time!",
+        suppTitle: "Support",
+        suppDesc: "WORD.WOK v4.9.3 — Educational 5-letter word puzzle game with Solo and 2-Device Multiplayer modes."
+      },
+      id: {
+        homeDesc: "Permainan edukasi berbasis web yang dirancang untuk membantu pemain belajar dan meningkatkan kemampuan bahasa secara menyenangkan dan interaktif.",
+        historyLink: "RIWAYAT",
+        inspiration: "Inspirasi oleh: Jokowi",
+        subtitle: "Permainan kata<br>misterius",
+        playGame: "Mainkan",
+        multiplayer: "Multipemain",
+        creator: "Dibuat oleh: Gandi",
+        description: "Deskripsi",
+        support: "Bantuan",
+        question: "Soal",
+        bulbCaption: "klik lampu jika butuh bantuan",
+        winTitle: "Luar Biasa",
+        winDesc: "Kamu telah melakukan pekerjaan yang sangat baik dalam menyelesaikan teka-teki kata ini. Kemampuanmu menyusun dan menemukan kata sangat tajam. Terus asah kosakatamu di level berikutnya!",
+        back: "Kembali",
+        homeBtn: "BERANDA",
+        statsTitle: "STATISTIK",
+        gamePlayed: "MAIN",
+        gamesWon: "MENANG",
+        winPct: "% KEMENANGAN",
+        gameLosses: "KALAH",
+        avgTime: "Rata-rata waktu",
+        maxStreak: "REKOR BERUNTUN",
+        gamesHeader: "RIWAYAT GAME",
+        deviceHistoryBadge: "Tersimpan di Perangkat Ini",
+        avgTimeShort: "Rata-rata",
+        avgTimeColon: "Rata-rata :",
+        noGames: "Belum ada aktivitas game di perangkat ini. Mulai bermain untuk mencatat riwayat!",
+        statusWon: "MENANG",
+        statusLoss: "KALAH",
+        exitTitle: "Keluar Permainan?",
+        exitContinue: "Lanjut",
+        exitLeave: "Keluar",
+        exitDescSolo: "Permainan masih berlangsung. Jika kamu keluar sekarang, progres permainan saat ini akan dibatalkan dan tidak tersimpan ke riwayat.",
+        exitDescMp: "Pertandingan multiplayer sedang berlangsung. Jika kamu keluar sekarang, pertandingan dibatalkan, tidak tersimpan ke riwayat, dan nama pemain kembali ke Player 1 & Player 2.",
+        wordNotFound: "Kata tidak ditemukan",
+        notEnoughLetters: "Huruf belum lengkap",
+        noKeysLeft: "Kunci habis (0/3)",
+        allLettersRevealed: "Semua huruf sudah terbuka",
+        hintUsed: "1 huruf terbuka!",
+        solvedMsg: "Mantap!",
+        failedWordMsg: "Kesempatan habis! Jawabannya:",
+        copiedToast: "Berhasil disalin!",
+        rulesTitle: "Panduan Permainan",
+        rulesHtml: `
+          <p>Tebak <strong>kata rahasia 5 huruf</strong> dalam maksimal <strong>6 kali percobaan</strong> untuk menyelesaikan <strong>5 soal</strong>.</p>
+          <div class="rule-example">
+            <div class="mini-tile" style="background:#76e056;">K</div>
+            <span><strong>Hijau:</strong> Huruf benar dan posisinya sudah tepat.</span>
+          </div>
+          <div class="rule-example">
+            <div class="mini-tile" style="background:#ebd434;">A</div>
+            <span><strong>Kuning:</strong> Huruf ada dalam kata, tetapi posisinya salah.</span>
+          </div>
+          <div class="rule-example">
+            <div class="mini-tile" style="background:#d8d8dc;">T</div>
+            <span><strong>Abu-abu:</strong> Huruf tidak ada di dalam kata jawaban.</span>
+          </div>
+          <p><strong>Catatan Waktu:</strong> Hijau (&lt; 1:00), Kuning (1:00 - 1:59), Merah (2:00+). Klik ikon lampu untuk memakai <strong>3 kunci</strong> bantuan.</p>
+        `,
+        mpRulesTitle: "Aturan Multiplayer",
+        mpRulesHtml: `
+          <p>Maksimal <strong>2 pemain</strong> antar 2 device menebak <strong>kata rahasia 5 huruf yang sama</strong> secara bergantian per baris sesuai warna pilihan masing-masing. Setiap pemain diberi <strong>3 kunci</strong>.</p>
+          <p><strong>Waktu Pikir (35 / 45 / 60 detik):</strong> Wajib mengirim jawaban sebelum waktu habis, jika habis pemain langsung kalah!</p>
+          <p><strong>Kolom Otomatis Bertambah:</strong> Jika 6 baris penuh ke bawah, baris baru otomatis muncul di bawahnya hingga kata terjawab.</p>
+          <p><strong>Pemenang:</strong> Pemain pertama yang mengisi penuh <strong>4 poin</strong> (4 titik) menjadi pemenangnya!</p>
+        `,
+        drawerHome: "Beranda",
+        drawerPlay: "Mainkan (5 Soal)",
+        drawerMulti: "Multiplayer (2 Pemain)",
+        drawerStats: "Statistik & Riwayat",
+        drawerRules: "Panduan Game",
+        drawerLang: "Ganti Bahasa (EN / ID)",
+        drawerPidLabel: "ID Pemain:",
+        drawerGamesLabel: "Permainan:",
+        mpTitle: "Multiplayer",
+        mpTimeLabel: "Waktu Pikir per Giliran (Detik)",
+        mpInviteLabel: "Kode Tim (Maksimal 2 Orang)",
+        mpCopy: "Salin",
+        mpJoin: "Gabung",
+        mpStart: "Mulai Game",
+        mpJoinPlaceholder: "Masukkan kode dari device lain",
+        mpSlotReady: "Siap (3 Kunci)",
+        mpSlotWaiting: "Menunggu...",
+        mpNetOnline: "Online",
+        mpNetConnecting: "Menghubungkan...",
+        mpNetOffline: "Menyambung ulang...",
+        mpNeedPlayer2: "Menunggu Player 2 dari device lain bergabung!",
+        mpOnlyHostStart: "Hanya Player 1 (Pembuat Room) yang bisa memulai game!",
+        mpInvalidCode: "Masukkan 4 angka kode room dari device lain!",
+        mpSelfJoinBlocked: "Tidak bisa mengisi kode room sendiri! Hanya device lain yang bisa memasukkan kode ini.",
+        mpRoomNotFound: "Room tidak ditemukan! Pastikan device lawan sudah membuka Multiplayer & status Online.",
+        mpRoomFull: "Ruangan penuh (Maksimal 2 orang)!",
+        mpJoiningToast: "Menghubungkan ke room...",
+        mpJoinedToast: "Terhubung! Silakan atur nama & warna.",
+        mpOpponentLeft: "Lawan keluar dari pertandingan.",
+        mpWaitTurn: "Tunggu giliran lawan!",
+        mpCannotEditOther: "Kamu hanya bisa mengubah pemainmu sendiri!",
+        mpColorTaken: "Warna sudah dipilih pemain lain!",
+        mpRenamePrompt: "Masukkan nama baru untuk",
+        mpPlayer1: "Player 1",
+        mpPlayer2: "Player 2",
+        mpPointFor: "Poin untuk",
+        mpTimeUpWin: "kehabisan waktu! Pemenang:",
+        mpWinTitleSuffix: "Menang!",
+        mpWinDescPoints: "berhasil mengisi penuh 4 poin lebih dulu dan memenangkan pertandingan!",
+        mpWinDescTimeout: "memenangkan pertandingan karena lawan kehabisan waktu pikir!",
+        suppTitle: "Bantuan",
+        suppDesc: "WORD.WOK v4.9.3 — Game teka-teki kata edukatif 5 huruf dengan mode Solo dan Multiplayer 2 Device."
+      }
+    };
+
+    /* ==================== WORD BANKS & DICTIONARIES ==================== */
+    const TARGET_WORDS_EN = [
+      "WORLD", "SWORD", "WOULD", "HUMAN", "WOMEN",
+      "WATER", "APPLE", "HOUSE", "LIGHT", "MUSIC",
+      "SMILE", "EARTH", "BREAD", "TRAIN", "CLOUD",
+      "TIGER", "BEACH", "PLANT", "HEART", "DREAM",
+      "CHAIR", "TABLE", "GREEN", "HAPPY", "STONE",
+      "OCEAN", "RIVER", "SWEET", "CLEAN", "SMART"
+    ];
+
+    const TARGET_WORDS_ID = [
+      "DUNIA", "RUMAH", "MAKAN", "MINUM", "TIDUR",
+      "JALAN", "LAMPU", "PINTU", "KURSI", "HUJAN",
+      "TANAH", "BUNGA", "POHON", "ELANG", "PENYU",
+      "GAJAH", "MACAN", "CICAK", "MERAH", "HIJAU",
+      "HITAM", "PUTIH", "BESAR", "KECIL", "CEPAT",
+      "SEHAT", "CERIA", "DAMAI", "KASIH", "SUARA",
+      "SINAR", "BULAN", "SURYA", "BUKIT", "DANAU",
+      "PASAR", "WARNA", "SURAT", "KELAS", "TEMAN"
+    ];
+
+    const EXTRA_VALID_EN = [
+      "ABOUT","ABOVE","ACTOR","ADULT","AFTER","AGAIN","AGENT","AGREE","AHEAD","ALARM",
+      "ALBUM","ALERT","ALIEN","ALIVE","ALLOW","ALONE","ALONG","ALTER","AMONG","ANGER",
+      "ANGLE","ANGRY","APART","ARENA","ARGUE","ARISE","ARRAY","ASIDE","ASSET","AUDIO",
+      "AVOID","AWARD","AWARE","BADLY","BASIC","BASIS","BEGAN","BEGIN","BEING","BELOW",
+      "BENCH","BIRTH","BLACK","BLAME","BLIND","BLOCK","BLOOD","BOARD","BOOST","BOUND",
+      "BRAIN","BRAND","BRAVE","BREAK","BRICK","BRIEF","BRING","BROAD","BROWN","BUILD",
+      "BUILT","BUYER","CABLE","CARRY","CATCH","CAUSE","CHAIN","CHART","CHASE","CHEAP",
+      "CHECK","CHEST","CHIEF","CHILD","CHINA","CHOSE","CIVIL","CLAIM","CLASS","CLEAR",
+      "CLICK","CLOCK","CLOSE","COACH","COAST","COULD","COUNT","COURT","COVER","CRAFT",
+      "CRASH","CREAM","CRIME","CROSS","CROWD","CROWN","CURVE","CYCLE","DAILY","DANCE",
+      "DATED","DEALT","DEATH","DELAY","DEPTH","DOUBT","DOZEN","DRAFT","DRAMA","DRAWN",
+      "DRESS","DRINK","DRIVE","DROVE","DYING","EAGER","EARLY","EIGHT","ELITE","EMPTY",
+      "ENEMY","ENJOY","ENTER","ENTRY","EQUAL","ERROR","EVENT","EVERY","EXACT","EXIST",
+      "EXTRA","FAITH","FALSE","FAULT","FIBER","FIELD","FIFTH","FIFTY","FIGHT","FINAL",
+      "FIRST","FIXED","FLASH","FLEET","FLOOR","FLUID","FOCUS","FORCE","FORTH","FORTY",
+      "FORUM","FOUND","FRAME","FRANK","FRAUD","FRESH","FRONT","FRUIT","FULLY","FUNNY",
+      "GIANT","GIVEN","GLASS","GLOBE","GOING","GRACE","GRADE","GRAND","GRANT","GRASS",
+      "GREAT","GROUP","GROWN","GUARD","GUESS","GUEST","GUIDE","HABIT","HEAVY","HENCE",
+      "HORSE","HOTEL","IDEAL","IMAGE","INDEX","INNER","INPUT","ISSUE","JOINT","JUDGE",
+      "JUICE","KNOWN","LABEL","LARGE","LASER","LATER","LAUGH","LAYER","LEARN","LEASE",
+      "LEAST","LEAVE","LEGAL","LEVEL","LIMIT","LOCAL","LOGIC","LOOSE","LOWER","LUCKY",
+      "LUNCH","MAGIC","MAJOR","MAKER","MARCH","MATCH","MAYBE","MAYOR","MEANT","MEDIA",
+      "METAL","MIGHT","MINOR","MINUS","MIXED","MODEL","MONEY","MONTH","MORAL","MOTOR",
+      "MOUNT","MOUSE","MOUTH","MOVIE","NEEDS","NEVER","NIGHT","NOISE","NORTH","NOTED",
+      "NOVEL","NURSE","OCCUR","OFFER","OFTEN","ORDER","OTHER","OUGHT","PAINT","PANEL",
+      "PAPER","PARTY","PEACE","PHASE","PHONE","PHOTO","PIECE","PILOT","PITCH","PLACE",
+      "PLAIN","PLANE","PLATE","POINT","POUND","POWER","PRESS","PRICE","PRIDE","PRIME",
+      "PRINT","PRIOR","PRIZE","PROOF","PROUD","PROVE","QUEEN","QUICK","QUIET","QUITE",
+      "RADIO","RAISE","RANGE","RAPID","RATIO","REACH","READY","REFER","RIGHT","RIVAL",
+      "ROBOT","ROMAN","ROUGH","ROUND","ROUTE","ROYAL","RURAL","SCALE","SCENE","SCOPE",
+      "SCORE","SENSE","SERVE","SEVEN","SHALL","SHAPE","SHARE","SHARP","SHEET","SHELF",
+      "SHELL","SHIFT","SHINE","SHIRT","SHOCK","SHOOT","SHORT","SHOWN","SIGHT","SINCE",
+      "SIXTH","SIXTY","SIZED","SKILL","SLEEP","SLIDE","SMALL","SMOKE","SOLID","SOLVE",
+      "SORRY","SOUND","SOUTH","SPACE","SPARE","SPEAK","SPEED","SPEND","SPENT","SPLIT",
+      "SPOKE","SPORT","STAFF","STAGE","STAKE","STAND","START","STATE","STEAM","STEEL",
+      "STICK","STILL","STOCK","STORE","STORM","STORY","STRIP","STUCK","STUDY","STUFF",
+      "STYLE","SUGAR","SUITE","SUPER","TAKEN","TASTE","TAXES","TEACH","TEETH","THANK",
+      "THEFT","THEIR","THEME","THERE","THESE","THICK","THING","THINK","THIRD","THOSE",
+      "THREE","THREW","THROW","TIGHT","TIMES","TIRED","TITLE","TODAY","TOPIC","TOTAL",
+      "TOUCH","TOUGH","TOWER","TRACK","TRADE","TREAT","TREND","TRIAL","TRIED","TRIES",
+      "TRUCK","TRULY","TRUST","TRUTH","TWICE","UNDER","UNION","UNITY","UNTIL","UPPER",
+      "UPSET","URBAN","USAGE","USUAL","VALID","VALUE","VIDEO","VIRUS","VISIT","VITAL",
+      "VOICE","WASTE","WATCH","WHEEL","WHERE","WHICH","WHILE","WHITE","WHOLE","WHOSE",
+      "WORDS","WORKS","WORTH","WRITE","WRONG","WROTE","YIELD","YOUNG","YOUTH"
+    ];
+
+    const EXTRA_VALID_ID = [
+      "ABADI","ABANG","ACARA","ADAPT","AGAMA","AKHIR","AKRAB","AKTIF","ALAMI","ALASAN",
+      "AMATI","AMBIL","AMPUN","ANAK","ANGIN","ANGKA","ANTAR","APUNG","AROMA","ASING",
+      "BADAI","BADAN","BAGAI","BAGUS","BAHAN","BAHAS","BAKAR","BAKTI","BALAS","BALIK",
+      "BANTU","BARAT","BARIS","BATAS","BATIK","BAWAH","BAYAR","BEBAS","BEKAL","BELAH",
+      "BELUM","BENAR","BENCI","BENDA","BENIH","BERAS","BERAT","BESOK","BETUL","BIAYA",
+      "BIBIR","BIJAK","BILAS","BISIK","BOLEH","BONUS","BOSAN","BOTOL","BUANG","BUBUR",
+      "BUJUK","BUKTI","BUNYI","BURUH","BURUK","BUSUK","BUTUH","CABAI","CABUT","CACAT",
+      "CADAR","CAKAP","CALON","CAMAT","CANDI","CATAT","CEGAH","CELAH","CEMAS","CERAH",
+      "CETAK","CICIL","CINTA","CIPTA","COCOK","CORAK","CUACA","CUKUP","CURAH","CURAM",
+      "DAFTAR","DAGANG","DAGING","DALAM","DARAH","DARAT","DASAR","DATANG","DEBAT","DEKAT",
+      "DEMAM","DENDA","DERAS","DETIK","DEWASA","DIDIK","DINGIN","DOKTER","DORONG","DUDUK",
+      "DUKUNG","DUSTA","EDISI","EJAAN","EMAS","EMOSI","EMPAT","ENERGI","ENTAH","FAJAR",
+      "FAKTA","FISIK","FOKUS","FORUM","FUNGSI","GABUNG","GADIS","GAGAH","GAGAL","GALAK",
+      "GALAU","GAMBAR","GANAS","GANTI","GARAM","GARIS","GATAL","GAUNG","GELAP","GELAS",
+      "GEMAR","GEMPA","GENAP","GERAK","GETAR","GILIR","GIZI","GORENG","GOSOK","GOYANG",
+      "GRATIS","GUGUR","GULAI","GURAU","HABIS","HADAP","HADIR","HAFAL","HAKIM","HALAL",
+      "HALUS","HAMBA","HAMIL","HANCUR","HANGAT","HANTU","HANYA","HAPUS","HARAP","HARGA",
+      "HARUM","HASIL","HEBAT","HEMAT","HENTI","HERAN","HEWAN","HIDUP","HILANG","HINGGA",
+      "HITUNG","HORMAT","HUKUM","HUTAN","IBADAH","IKHLAS","IKLAN","IKRAR","IMPIAN","INDAH",
+      "INDRA","INGAT","INGIN","INJAK","INTAN","INTIP","IRAMA","IRING","ISTANA","JABAT",
+      "JADWAL","JAGUNG","JAHAT","JAHIT","JAJAN","JAKET","JAMUR","JANDA","JANJI","JARAK",
+      "JARUM","JATUH","JAWAB","JEJAK","JELAS","JEMUR","JENIS","JENUH","JERUK","JODOH",
+      "JUARA","JUDUL","JUJUR","JUMPA","JURANG","JURUS","KABAR","KABUT","KACAU","KADAR",
+      "KAGET","KAGUM","KAJIAN","KAKAK","KALAH","KALAU","KALEM","KAMAR","KAMIS","KAMPUS",
+      "KANAN","KAPAL","KAPAS","KARANG","KARENA","KARIR","KARTU","KARUNG","KASAR","KASUR",
+      "KAWAN","KAWIN","KEBUN","KEJAR","KEJAM","KEKAL","KELAK","KELAM","KELIRU","KELUAR",
+      "KEMAS","KEMBAR","KENAL","KENANG","KEPALA","KERAH","KERAS","KERETA","KERING","KERJA",
+      "KERTAS","KESAL","KESAN","KETAT","KETIK","KETUA","KILAT","KIMIA","KIPAS","KIRIM",
+      "KISAH","KITAB","KLAIM","KODOK","KOLAM","KOMIK","KONSEP","KONTAN","KORAN","KORBAN",
+      "KOSONG","KOTAK","KOTOR","KREASI","KRITIS","KUASA","KUBUR","KUCING","KUDUS","KUKUH",
+      "KULIT","KUMAN","KUMPUL","KUNCI","KUNING","KUPAS","KURANG","KUSUT","KUTIP","LADANG",
+      "LAFADZ","LAHAN","LAHIR","LALAI","LALAT","LAMBAT","LANCAR","LANDAS","LANGIT","LANGKA",
+      "LANJUT","LANTAI","LAPANG","LAPAR","LAPIS","LAPOR","LARANG","LARIS","LATIH","LAWAN",
+      "LAYAK","LAYAR","LEBAH","LEBAR","LEBIH","LEBUR","LELAH","LEMAH","LEMAK","LEMAS",
+      "LEMBUT","LEMPAR","LENGAH","LENTUR","LEPAS","LERENG","LETAK","LEWAT","LEZAT","LIBUR",
+      "LICIN","LIDAH","LIHAT","LILIN","LIMBAH","LIPAT","LISAN","LOMBA","LOMPAT","LONCAT",
+      "LORONG","LUANG","LUBANG","LUDAH","LUKIS","LULUS","LUMPUH","LUMPUR","LUNAK","LUNAS",
+      "LURUS","LUSUH","LUTUT","MABUK","MAGNET","MAHAL","MAHIR","MAKAM","MAKMUR","MAKNA",
+      "MALAM","MALAS","MAMPU","MANDI","MANGGA","MANIS","MANJA","MANTAP","MARAH","MARKAS",
+      "MASAK","MASIH","MASUK","MATANG","MATERI","MAWAR","MAYAT","MEDAN","MEDIA","MEGAH",
+      "MELATI","MEMANG","MENANG","MENTAH","MERDU","MEREKA","MESIN","MESKI","METODE","MEWAH",
+      "MILIK","MIMPI","MINAT","MINGGU","MINTA","MINYAK","MIRIP","MISKIN","MITRA","MODAL",
+      "MODEL","MODERN","MOHON","MOLEK","MOMEN","MONYET","MORAL","MOTOR","MUARA","MUDAH",
+      "MUDIK","MUJUR","MULAI","MULIA","MULUS","MULUT","MUNCUL","MUNDUR","MURAH","MURID",
+      "MURNI","MUSIM","MUSUH","NAFAS","NAFKAH","NAKAL","NALAR","NAMUN","NANAS","NANTI",
+      "NARASI","NASIB","NASKAH","NATAL","NAUNG","NEGARA","NEGERI","NEKAT","NENEK","NERACA",
+      "NIKAH","NIKMAT","NILAI","NISBAH","NOMOR","NORMA","NYALA","NYAMAN","NYANYI","NYATA",
+      "NYAWA","NYERI","OBJEK","OBROL","OMBAK","OMONG","OPTIMIS","ORANG","ORGAN","PABRIK",
+      "PACAR","PADAM","PADAT","PAGAR","PAHAM","PAHAT","PAHIT","PAKAI","PAKAR","PAKSA",
+      "PALING","PALSU","PAMER","PAMIT","PANAH","PANAS","PANCAR","PANDAI","PANEN","PAPAN",
+      "PARAH","PARAS","PARIT","PARUH","PASANG","PASIF","PASIR","PASTI","PATAH","PATUH",
+      "PATUNG","PAYUNG","PECAH","PEDAS","PEDIH","PEDULI","PEGANG","PEKAN","PELAN","PELITA",
+      "PELUH","PELUK","PENAT","PENDEK","PENUH","PERAHU","PERAK","PERAN","PERANG","PERGI",
+      "PERIH","PERLU","PESAN","PESTA","PETANI","PETIK","PETIR","PIALA","PIARA","PIDATO",
+      "PIHAK","PIJAK","PIKAT","PIKIR","PIKUL","PILIH","PIMPIN","PINDAH","PINJAM","PINTAR",
+      "PISAH","PISANG","PISAU","POJOK","POKOK","POLISI","POLOS","POMPA","PONDOK","POROS",
+      "POSISI","POTONG","PRABU","PRIA","PRODUK","PROSES","PUASA","PUCAT","PUCUK","PUDAR",
+      "PUISI","PUKUL","PULANG","PULAU","PULIH","PULUH","PUNAH","PUNCAK","PUNYA","PUPUK",
+      "PUSAT","PUSING","PUTAR","PUTRA","PUTRI","PUTUS","QALBU","RACUN","RADANG","RAGAM",
+      "RAHMAT","RAJIN","RAKYAT","RAMAH","RAMAI","RAMBUT","RAMPAS","RANGKA","RANTAI","RAPAT",
+      "RAPUH","RASIO","RATUS","RAWAN","RAWAT","RAYAP","REBAH","REBUS","REBUT","REDUP",
+      "REKAM","REKAN","REMAJA","REMUK","RENDAH","RESAH","RESEP","RESMI","RESTU","RETAK",
+      "RIANG","RIBUT","RINCI","RINDU","RINGAN","RISAU","ROBEK","ROHANI","ROKOK","ROMBAK",
+      "RONGGA","RONTOK","ROTAN","RUANG","RUBUH","RUJUK","RUKUN","RUMIT","RUMPUN","RUMPUT",
+      "RUMUS","RUNTUH","RUSAK","RUSUK","RUTIN","SABAR","SABDA","SABTU","SABUK","SABUN",
+      "SADAR","SAHAM","SAHUT","SAING","SAJAK","SAKIT","SAKSI","SAKTI","SALAH","SALAM",
+      "SALDO","SALEH","SALIN","SALJU","SALUR","SAMAR","SAMBUT","SAMPAH","SAMPAI","SAMPUL",
+      "SANDAR","SANGAT","SANGKA","SANGSI","SANTAI","SANTUN","SARAN","SARANG","SARAT","SARING",
+      "SARUNG","SASAR","SATRIA","SAWAH","SAYANG","SAYAP","SAYUR","SEBAB","SEBAR","SEBUT",
+      "SEDANG","SEDIA","SEDIH","SEGAR","SEGEL","SEGERA","SEJAK","SEJUK","SEKALI","SEKAT",
+      "SELALU","SELAM","SELANG","SELASA","SELERA","SELISIH","SEMAK","SEMEN","SEMPAT","SEMPIT",
+      "SEMUA","SEMUT","SENANG","SENAR","SENDOK","SENIN","SENJA","SENTUH","SEPATU","SEPEDA",
+      "SERAH","SERAK","SERANG","SERASI","SERAT","SERBA","SERBU","SERET","SERING","SERIUS",
+      "SERTA","SESAK","SESAL","SESAT","SETAN","SETIA","SETIAP","SETIR","SETUJU","SIAGA",
+      "SIANG","SIAPA","SIBUK","SIDANG","SIFAT","SIKAP","SIKAT","SIKSA","SILAH","SILAM",
+      "SILAU","SIMAK","SIMPAN","SIMPUL","SINDIR","SINGGAH","SINGKAT","SISIP","SISIR","SISTEM",
+      "SISWA","SITUS","SKALA","SOBEK","SOGOK","SOKONG","SOLEH","SOLUSI","SONTAK","SOPAN",
+      "SOROT","SOSIAL","SOSOK","STABIL","STATUS","SUAMI","SUATU","SUBUH","SUBUR","SUDAH",
+      "SUDUT","SUGUH","SUKAR","SUKMA","SUKSES","SULAM","SULIT","SULUNG","SUMBER","SUMPAH",
+      "SUMUR","SUNAT","SUNYI","SUPAYA","SURAM","SURGA","SURUH","SURUT","SUSAH","SUSUL",
+      "SUSUN","SUTRA","SYAIR","SYARAT","SYUKUR","TABAH","TABEL","TABIAT","TABRAK","TABUNG",
+      "TAHAN","TAHAP","TAHUN","TAJAM","TAKDIR","TAKUT","TALANG","TAMAK","TAMAN","TAMAT",
+      "TAMBAH","TAMPAK","TAMPAR","TAMPIL","TANAM","TANDA","TANGGA","TANGIS","TANGKI","TANPA",
+      "TANYA","TAPAK","TARIF","TARIK","TARUH","TATAP","TAWAN","TAWAR","TEBAK","TEBAL",
+      "TEBANG","TEBAR","TEBING","TEBUS","TEDUH","TEGAK","TEGANG","TEGAP","TEGAR","TEGAS",
+      "TEGUH","TEGUR","TEKAD","TEKAN","TEKNIK","TEKUN","TELAGA","TELAH","TELAN","TELAT",
+      "TELITI","TELUK","TELUR","TEMBAK","TEMBOK","TEMBUS","TEMPEL","TEMPO","TEMPUR","TENAGA",
+      "TENANG","TENGAH","TENGOK","TENTU","TENUN","TEORI","TEPAT","TERANG","TERAS","TERBIT",
+      "TERIMA","TERJUN","TERNAK","TERTIB","TERUS","TETAP","TETAPI","TEWAS","TIADA","TIANG",
+      "TIDAK","TIKAM","TIKAR","TIKET","TIKUNG","TIKUS","TIMANG","TIMBA","TIMBUL","TIMBUN",
+      "TIMUR","TINDAK","TINJAU","TINJU","TINTA","TIPIS","TIRAI","TITIK","TITIP","TOBAT",
+      "TOKOH","TOLAK","TOLONG","TOMAT","TONGGAK","TONTON","TOPENG","TOREH","TRAGIS","TUANG",
+      "TUBUH","TUDUH","TUGAS","TUHAN","TUJUH","TUKANG","TUKAR","TULANG","TULAR","TULIS",
+      "TULUS","TUMBUH","TUMIT","TUMPAH","TUMPU","TUMPUL","TUNAI","TUNAS","TUNDA","TUNDUK",
+      "TUNGGU","TUNJUK","TUNTAS","TUNTUN","TUNTUT","TURUN","TURUT","TUSUK","TUTUP","UBAH",
+      "UDANG","UDARA","UJUNG","UKIR","UKUR","ULANG","ULAR","ULAS","ULAT","ULET",
+      "ULUR","UMAT","UMUM","UMUR","UNDANG","UNDI","UNGGUL","UNGKAP","UNGU","UNIK",
+      "UNIT","UNSUR","UNTAI","UNTA","UNTUK","UNTUNG","UPAH","UPAYA","URAI","URAT",
+      "URUS","URUT","USAH","USAHA","USAI","USAP","USIA","USIR","USUL","USUNG",
+      "UTAMA","UTANG","UTARA","UTUH","UTUS","WAHYU","WAJAH","WAJAR","WAJIB","WAKAF",
+      "WAKIL","WAKTU","WALAU","WALI","WANGI","WANITA","WARGA","WARIS","WARUNG","WATAK",
+      "WAYANG","WIRA","WISATA","WISMA","WUJUD","YAKIN","YAKNI","YATIM","ZAKAT","ZAMAN","ZIARAH"
+    ];
+
+    const VALID_DICT_EN = new Set([...TARGET_WORDS_EN, ...EXTRA_VALID_EN]);
+    const VALID_DICT_ID = new Set([...TARGET_WORDS_ID, ...EXTRA_VALID_ID.filter(w => w.length === 5)]);
+
+    /* ==================== MULTI-CDN MQTT SCRIPT LOADER ==================== */
+    function loadMqttLibraryWithFallback() {
+      return new Promise((resolve) => {
+        if (typeof window.mqtt !== 'undefined') {
+          resolve(true);
+          return;
+        }
+        const cdnUrls = [
+          'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js',
+          'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'
+        ];
+        let idx = 0;
+
+        function tryNextCdn() {
+          if (typeof window.mqtt !== 'undefined') {
+            resolve(true);
+            return;
+          }
+          if (idx >= cdnUrls.length) {
+            resolve(false);
+            return;
+          }
+          const script = document.createElement('script');
+          script.src = cdnUrls[idx++];
+          script.async = true;
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              script.remove();
+              tryNextCdn();
+            }
+          }, 4500);
+
+          script.onload = () => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              resolve(typeof window.mqtt !== 'undefined');
+            }
+          };
+          script.onerror = () => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              script.remove();
+              tryNextCdn();
+            }
+          };
+          document.head.appendChild(script);
+        }
+
+        tryNextCdn();
+      });
+    }
+
+    /* ==================== SHARED KEYBOARD BUILDER ==================== */
+    const KEYBOARD_ROWS = [
+      ['Q','W','E','R','T','Y','U','I','O','P'],
+      ['A','S','D','F','G','H','J','K','L'],
+      ['BACKSPACE','Z','X','C','V','B','N','M','ENTER']
+    ];
+
+    function buildKeyboard(containerId, handlerFn) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      KEYBOARD_ROWS.forEach((rowKeys, rIdx) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'kb-row';
+        if (rIdx === 1) rowDiv.style.padding = '0 14px';
+
+        rowKeys.forEach(k => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.key = k;
+          if (k === 'BACKSPACE') {
+            btn.className = 'key-btn wide';
+            btn.setAttribute('aria-label', 'Backspace');
+            btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+              <line x1="18" y1="9" x2="12" y2="15" />
+              <line x1="12" y1="9" x2="18" y2="15" />
+            </svg>`;
+          } else if (k === 'ENTER') {
+            btn.className = 'key-btn wide';
+            btn.textContent = 'Enter';
+          } else {
+            btn.className = 'key-btn';
+            btn.textContent = k;
+          }
+          btn.addEventListener('click', () => handlerFn(k));
+          rowDiv.appendChild(btn);
+        });
+        container.appendChild(rowDiv);
+      });
+    }
+
+    /* ==================== APP & SOLO STATE ==================== */
+    let currentLang = 'en';
+    let isLightTheme = false;
+
+    let questions = [];
+    let currentQIndex = 0;
+    let currentRow = 0;
+    let boardState = [];
+    let hintedCols = new Set();
+    let isAnimating = false;
+    let keysRemaining = 3;
+
+    let timerInterval = null;
+    let elapsedSeconds = 0;
+    let questionResults = [];
+
+    // Per-device activity history & Player ID storage
+    const STORAGE_KEY = 'wordwok_device_history_v2';
+    const LEGACY_STORAGE_KEY = 'wordwok_stats_v1';
+    const PLAYER_ID_KEY = 'wordwok_device_player_id';
+    let devicePlayerId = 'WOK-849201';
+    let statsData = {
+      played: 0,
+      won: 0,
+      losses: 0,
+      streak: 0,
+      maxStreak: 0,
+      history: []
+    };
+    let selectedHistoryId = null;
+
+    // Exit Confirmation State
+    let pendingExitMode = null;
+    let isExitModalPaused = false;
+
+    /* ==================== CROSS-DEVICE MULTIPLAYER STATE ==================== */
+    let mpSelectedTurnSeconds = 35;
+    let mpHostedCode = '';
+    let mpTeamCode = '8940';
+    let mpPlayersCount = 1;
+    let myPlayerSeat = 1;
+    let mpPlayer1Name = 'Player 1';
+    let mpPlayer2Name = 'Player 2';
+    let mpPlayer1Color = PLAYER_COLORS[0];
+    let mpPlayer2Color = PLAYER_COLORS[1];
+    let lastWinWasMultiplayer = false;
+
+    let mqttClient = null;
+    let mqttConnected = false;
+    let activeBrokerIndex = 0;
+    let brokerConnectTimeout = null;
+    let subscribedTopic = null;
+    let pendingJoinInterval = null;
+    let pendingJoinTimeout = null;
+    let mpHostHeartbeat = null;
+    let mpHostDeviceId = '';
+    let mpPlayer2DeviceId = '';
+
+    let mpWords = [];
+    let mpRoundIndex = 0;
+    let mpP1Score = 0;
+    let mpP2Score = 0;
+    let mpP1Keys = 3;
+    let mpP2Keys = 3;
+    let mpActiveTurn = 1;
+    let mpRows = [];
+    let mpCurrentRow = 0;
+    let mpHintedCols = new Set();
+    let mpIsAnimating = false;
+    let mpRoundResults = [];
+    let mpRoundStartSec = 0;
+
+    let mpTotalSeconds = 0;
+    let mpTotalTimerInterval = null;
+    let mpTurnTimeLeft = 35;
+    let mpTurnTimerInterval = null;
+
+    /* ==================== INIT ==================== */
+    function initApp() {
+      syncViewportHeight();
+      const todayDate = new Date().getDate();
+      document.getElementById('calendar-day-num').textContent = todayDate;
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.history)) {
+            statsData = parsed;
+          }
+        }
+
+        let storedPid = localStorage.getItem(PLAYER_ID_KEY);
+        if (!storedPid) {
+          const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          let suffix = '';
+          for (let i = 0; i < 6; i++) {
+            suffix += chars[Math.floor(Math.random() * chars.length)];
+          }
+          storedPid = `WOK-${suffix}`;
+          localStorage.setItem(PLAYER_ID_KEY, storedPid);
+        }
+        devicePlayerId = storedPid;
+      } catch (e) {}
+
+      resetMultiplayerNamesAndColors();
+      updateDrawerInfoCard();
+
+      initWewokInteractiveControls();
+      buildKeyboard('solo-keyboard', handleSoloKeyInput);
+      buildKeyboard('mp-keyboard', handleMpKeyInput);
+
+      loadMqttLibraryWithFallback().then((loaded) => {
+        if (loaded) {
+          initCrossDeviceTransport(0);
+        } else {
+          updateNetStatusUI();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          syncViewportHeight();
+          ensureTransportAlive();
+        }
+      });
+      window.addEventListener('focus', () => {
+        syncViewportHeight();
+        ensureTransportAlive();
+      });
+      window.addEventListener('online', ensureTransportAlive);
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.color-popover') && !e.target.closest('.color-group-trigger')) {
+          closeAllColorPopovers();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (document.querySelector('.modal-backdrop.open')) return;
+        if (document.getElementById('drawer-backdrop').classList.contains('open')) return;
+
+        const isSoloActive = document.getElementById('screen-game').classList.contains('active');
+        const isMpActive = document.getElementById('screen-multiplayer').classList.contains('active');
+        if (!isSoloActive && !isMpActive) return;
+
+        let mappedKey = null;
+        if (e.key === 'Enter') mappedKey = 'ENTER';
+        else if (e.key === 'Backspace' || e.key === 'Delete') mappedKey = 'BACKSPACE';
+        else if (/^[a-zA-Z]$/.test(e.key)) mappedKey = e.key.toUpperCase();
+
+        if (!mappedKey) return;
+        e.preventDefault();
+        if (isSoloActive) handleSoloKeyInput(mappedKey);
+        if (isMpActive) handleMpKeyInput(mappedKey);
+      });
+
+      applyTranslations();
+    }
+
+    function saveDeviceStats() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(statsData));
+      } catch (e) {}
+      updateDrawerInfoCard();
+    }
+
+    function updateDrawerInfoCard() {
+      const pidEl = document.getElementById('drawer-player-id');
+      const countEl = document.getElementById('drawer-games-count');
+      if (pidEl) pidEl.textContent = devicePlayerId;
+      if (countEl) countEl.textContent = `#${statsData.played}`;
+    }
+
+    function formatDeviceTimestamp(ts) {
+      const d = new Date(ts);
+      const day = String(d.getDate()).padStart(2, '0');
+      const mon = String(d.getMonth() + 1).padStart(2, '0');
+      const hr = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${day}/${mon} ${hr}:${min}`;
+    }
+
+    /* ==================== CROSS-DEVICE REAL-TIME NETWORK (PORT 443 PRIMARY + FALLBACKS) ==================== */
+    const BROKER_ENDPOINTS = [
+      {
+        url: 'wss://public.cloud.shiftr.io',
+        options: { username: 'public', password: 'public' }
+      },
+      {
+        url: 'wss://broker.emqx.io:8084/mqtt',
+        options: {}
+      },
+      {
+        url: 'wss://broker.hivemq.com:8884/mqtt',
+        options: {}
+      }
+    ];
+
+    function initCrossDeviceTransport(startIdx = 0) {
+      if (typeof window.mqtt === 'undefined') return;
+      clearTimeout(brokerConnectTimeout);
+
+      activeBrokerIndex = startIdx % BROKER_ENDPOINTS.length;
+      const endpoint = BROKER_ENDPOINTS[activeBrokerIndex];
+
+      if (mqttClient) {
+        try { mqttClient.end(true); } catch (e) {}
+        mqttClient = null;
+      }
+
+      mqttConnected = false;
+      updateNetStatusUI();
+
+      const clientId = `wordwok_${devicePlayerId}_${Math.random().toString(36).slice(2, 8)}`;
+      const client = window.mqtt.connect(endpoint.url, {
+        ...endpoint.options,
+        clientId,
+        clean: true,
+        keepalive: 25,
+        connectTimeout: 4500,
+        reconnectPeriod: 2000
+      });
+      mqttClient = client;
+
+      brokerConnectTimeout = setTimeout(() => {
+        if (!mqttConnected && mqttClient === client) {
+          initCrossDeviceTransport(activeBrokerIndex + 1);
+        }
+      }, 4800);
+
+      client.on('connect', () => {
+        if (mqttClient !== client) return;
+        clearTimeout(brokerConnectTimeout);
+        mqttConnected = true;
+        updateNetStatusUI();
+
+        if (subscribedTopic) {
+          client.subscribe(subscribedTopic, { qos: 0 });
+          if (myPlayerSeat === 1 && document.getElementById('modal-multiplayer').classList.contains('open')) {
+            broadcastHostState();
+          }
+        }
+      });
+
+      client.on('reconnect', () => {
+        if (mqttClient !== client) return;
+        mqttConnected = false;
+        updateNetStatusUI();
+      });
+
+      client.on('offline', () => {
+        if (mqttClient !== client) return;
+        mqttConnected = false;
+        updateNetStatusUI();
+      });
+
+      client.on('close', () => {
+        if (mqttClient !== client) return;
+        mqttConnected = false;
+        updateNetStatusUI();
+      });
+
+      client.on('error', () => {
+        if (mqttClient !== client) return;
+        mqttConnected = false;
+        updateNetStatusUI();
+      });
+
+      client.on('message', (topic, payload) => {
+        if (mqttClient !== client || topic !== subscribedTopic) return;
+        try {
+          const msg = JSON.parse(payload.toString());
+          if (!msg || msg.senderId === devicePlayerId) return;
+          handleCrossDeviceMessage(msg);
+        } catch (e) {}
+      });
+    }
+
+    function ensureTransportAlive() {
+      if (typeof window.mqtt === 'undefined') {
+        loadMqttLibraryWithFallback().then((loaded) => {
+          if (loaded) initCrossDeviceTransport(0);
+        });
+        return;
+      }
+      if (!mqttClient || !mqttConnected) {
+        initCrossDeviceTransport(activeBrokerIndex);
+      } else if (subscribedTopic) {
+        mqttClient.subscribe(subscribedTopic, { qos: 0 });
+        if (myPlayerSeat === 1 && document.getElementById('modal-multiplayer').classList.contains('open')) {
+          broadcastHostState();
+        }
+      }
+    }
+
+    function updateNetStatusUI() {
+      const t = I18N[currentLang];
+      const dot = document.getElementById('mp-net-dot');
+      const txt = document.getElementById('mp-net-text');
+      if (!dot || !txt) return;
+      dot.classList.toggle('online', mqttConnected);
+      txt.textContent = mqttConnected ? t.mpNetOnline : t.mpNetConnecting;
+    }
+
+    function subscribeToRoom(code) {
+      const nextTopic = `wordwok_v492/room/${code}`;
+      if (mqttClient && subscribedTopic && subscribedTopic !== nextTopic) {
+        try { mqttClient.unsubscribe(subscribedTopic); } catch (e) {}
+      }
+      subscribedTopic = nextTopic;
+      if (mqttClient && mqttConnected) {
+        mqttClient.subscribe(subscribedTopic, { qos: 0 });
+      }
+    }
+
+    function unsubscribeRoom() {
+      if (mqttClient && subscribedTopic) {
+        try { mqttClient.unsubscribe(subscribedTopic); } catch (e) {}
+      }
+      subscribedTopic = null;
+    }
+
+    function publishRoomEvent(payloadObj) {
+      if (!mqttClient || !mqttConnected || !subscribedTopic) return;
+      const envelope = {
+        ...payloadObj,
+        code: mpTeamCode,
+        senderId: devicePlayerId,
+        ts: Date.now()
+      };
+      try {
+        mqttClient.publish(subscribedTopic, JSON.stringify(envelope), { qos: 0 });
+      } catch (e) {}
+    }
+
+    function broadcastHostState() {
+      if (myPlayerSeat !== 1) return;
+      publishRoomEvent({
+        type: 'HOST_ANNOUNCE',
+        hostDeviceId: devicePlayerId,
+        playersCount: mpPlayersCount,
+        turnSeconds: mpSelectedTurnSeconds,
+        p1Name: mpPlayer1Name,
+        p2Name: mpPlayer2Name,
+        p1ColorId: mpPlayer1Color.id,
+        p2ColorId: mpPlayer2Color.id
+      });
+    }
+
+    /* ==================== LEFT SLIDE-OUT DRAWER CONTROLS ==================== */
+    function openSideDrawer() {
+      updateDrawerInfoCard();
+      document.getElementById('drawer-backdrop').classList.add('open');
+    }
+
+    function closeSideDrawer() {
+      document.getElementById('drawer-backdrop').classList.remove('open');
+    }
+
+    function closeSideDrawerOnBg(event) {
+      if (event.target.id === 'drawer-backdrop') {
+        closeSideDrawer();
+      }
+    }
+
+    /* ==================== WE WOK DE TOK: LEFT/RIGHT SLIDER + CLICK TOGGLE GREEN/INITIAL ==================== */
+    function initWewokInteractiveControls() {
+      const section = document.getElementById('wewok-section');
+      const slider = document.getElementById('wewok-slider');
+      const boxes = document.querySelectorAll('#wewok-grid .wewok-box');
+
+      let currentX = 0;
+      let startPointerX = 0;
+      let startTranslateX = 0;
+      let isPointerDown = false;
+      let hasDragged = false;
+      let activeBoxTarget = null;
+      let lastMoveX = 0;
+      let lastMoveTime = 0;
+      let velocityX = 0;
+      let glideRaf = null;
+
+      function getBounds() {
+        const maxLeftShift = Math.max(0, section.clientWidth - slider.offsetWidth);
+        return { minX: -maxLeftShift, maxX: 0 };
+      }
+
+      function clampX(val) {
+        const { minX, maxX } = getBounds();
+        return Math.min(maxX, Math.max(minX, val));
+      }
+
+      function applyX(val) {
+        currentX = clampX(val);
+        slider.style.transform = `translate3d(${currentX}px, 0, 0)`;
+      }
+
+      slider.addEventListener('pointerdown', (e) => {
+        if (glideRaf) cancelAnimationFrame(glideRaf);
+        isPointerDown = true;
+        hasDragged = false;
+        startPointerX = e.clientX;
+        startTranslateX = currentX;
+        lastMoveX = e.clientX;
+        lastMoveTime = performance.now();
+        velocityX = 0;
+        activeBoxTarget = e.target.closest('.wewok-box');
+        slider.classList.add('dragging');
+        slider.setPointerCapture(e.pointerId);
+      });
+
+      slider.addEventListener('pointermove', (e) => {
+        if (!isPointerDown) return;
+        const dx = e.clientX - startPointerX;
+        if (Math.abs(dx) > 6) {
+          hasDragged = true;
+        }
+        if (hasDragged) {
+          const now = performance.now();
+          const dt = Math.max(1, now - lastMoveTime);
+          velocityX = (e.clientX - lastMoveX) / dt;
+          lastMoveX = e.clientX;
+          lastMoveTime = now;
+          applyX(startTranslateX + dx);
+        }
+      });
+
+      function endDrag(e) {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        slider.classList.remove('dragging');
+        if (slider.hasPointerCapture(e.pointerId)) {
+          slider.releasePointerCapture(e.pointerId);
+        }
+
+        if (!hasDragged) {
+          if (activeBoxTarget) {
+            activeBoxTarget.classList.toggle('active-green');
+          }
+        } else {
+          let momentum = velocityX * 16;
+          function stepGlide() {
+            if (Math.abs(momentum) < 0.35) return;
+            const prev = currentX;
+            applyX(currentX + momentum);
+            if (currentX === prev) return;
+            momentum *= 0.9;
+            glideRaf = requestAnimationFrame(stepGlide);
+          }
+          glideRaf = requestAnimationFrame(stepGlide);
+        }
+        activeBoxTarget = null;
+      }
+
+      slider.addEventListener('pointerup', endDrag);
+      slider.addEventListener('pointercancel', endDrag);
+
+      boxes.forEach((box) => {
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            box.classList.toggle('active-green');
+          }
+        });
+      });
+
+      window.addEventListener('resize', () => applyX(currentX));
+    }
+
+    /* ==================== THEME & LANGUAGE ==================== */
+    function toggleTheme() {
+      isLightTheme = !isLightTheme;
+      document.body.classList.toggle('light-theme', isLightTheme);
+      updateMpLobbyUI();
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'id' : 'en';
+      applyTranslations();
+      updateMpLobbyUI();
+      updateNetStatusUI();
+      if (document.getElementById('screen-stats').classList.contains('active')) {
+        renderStatsScreen();
+      }
+    }
+
+    function applyTranslations() {
+      const t = I18N[currentLang];
+      const code = currentLang.toUpperCase();
+      const flag = currentLang === 'en' ? FLAG_EN : FLAG_ID;
+
+      document.getElementById('home-lang-code').textContent = code;
+      document.getElementById('home-lang-flag').innerHTML = flag;
+      document.getElementById('stats-lang-code').textContent = code;
+      document.getElementById('stats-lang-flag').innerHTML = flag;
+
+      document.getElementById('home-desc').textContent = t.homeDesc;
+      document.getElementById('home-history-link').textContent = t.historyLink;
+      document.getElementById('home-inspiration').textContent = t.inspiration;
+      document.getElementById('home-subtitle').innerHTML = t.subtitle;
+      document.getElementById('btn-play-text').textContent = t.playGame;
+      document.getElementById('btn-multi-text').textContent = t.multiplayer;
+
+      document.getElementById('footer-creator').textContent = t.creator;
+      document.getElementById('footer-creator-2').textContent = t.creator;
+      document.getElementById('footer-desc-btn').textContent = t.description;
+      document.getElementById('footer-desc-btn-2').textContent = t.description;
+      document.getElementById('footer-supp-btn').textContent = t.support;
+      document.getElementById('footer-supp-btn-2').textContent = t.support;
+
+      document.getElementById('question-list-title').textContent = t.question;
+      document.getElementById('bulb-caption-text').textContent = t.bulbCaption;
+
+      document.getElementById('win-title-text').textContent = t.winTitle;
+      document.getElementById('win-desc-text').textContent = t.winDesc;
+      document.getElementById('win-back-text').textContent = t.back;
+
+      document.getElementById('stats-home-btn').textContent = t.homeBtn;
+      document.getElementById('stats-title').textContent = t.statsTitle;
+      document.getElementById('lbl-played').textContent = t.gamePlayed;
+      document.getElementById('lbl-won').textContent = t.gamesWon;
+      document.getElementById('lbl-winpct').textContent = t.winPct;
+      document.getElementById('lbl-losses').textContent = t.gameLosses;
+      document.getElementById('lbl-avgtime').textContent = t.avgTime;
+      document.getElementById('lbl-streak').textContent = t.maxStreak;
+      document.getElementById('games-section-label').textContent = t.gamesHeader;
+      document.getElementById('device-history-badge').textContent = t.deviceHistoryBadge;
+      document.getElementById('popup-stats-header').textContent = t.statsTitle;
+      document.getElementById('popup-avg-label').textContent = t.avgTimeColon;
+
+      document.getElementById('exit-modal-title').textContent = t.exitTitle;
+      document.getElementById('exit-continue-btn').textContent = t.exitContinue;
+      document.getElementById('exit-leave-btn').textContent = t.exitLeave;
+
+      document.getElementById('rules-modal-title').textContent = t.rulesTitle;
+      document.getElementById('rules-modal-content').innerHTML = t.rulesHtml;
+
+      document.getElementById('mp-rules-title').textContent = t.mpRulesTitle;
+      document.getElementById('mp-rules-content').innerHTML = t.mpRulesHtml;
+
+      document.getElementById('drawer-home').textContent = t.drawerHome;
+      document.getElementById('drawer-play').textContent = t.drawerPlay;
+      document.getElementById('drawer-multi').textContent = t.drawerMulti;
+      document.getElementById('drawer-stats').textContent = t.drawerStats;
+      document.getElementById('drawer-rules').textContent = t.drawerRules;
+      document.getElementById('drawer-lang').textContent = t.drawerLang;
+      document.getElementById('drawer-pid-label').textContent = t.drawerPidLabel;
+      document.getElementById('drawer-games-label').textContent = t.drawerGamesLabel;
+
+      document.getElementById('mp-modal-title').textContent = t.mpTitle;
+      document.getElementById('mp-time-label').textContent = t.mpTimeLabel;
+      document.getElementById('mp-invite-label').textContent = t.mpInviteLabel;
+      document.getElementById('mp-copy-btn').textContent = t.mpCopy;
+      document.getElementById('mp-join-btn-text').textContent = t.mpJoin;
+      document.getElementById('mp-start-btn-text').textContent = t.mpStart;
+      document.getElementById('mp-join-input').placeholder = t.mpJoinPlaceholder;
+
+      updateNetStatusUI();
+      syncPlayerNameLabels();
+
+      document.getElementById('supp-modal-title').textContent = t.suppTitle;
+      document.getElementById('supp-modal-desc').textContent = t.suppDesc;
+    }
+
+    /* ==================== PLAYER NAME & GROUPED CUSTOM COLOR PICKER ==================== */
+    function closeAllColorPopovers() {
+      const p1Pop = document.getElementById('mp-p1-popover');
+      const p2Pop = document.getElementById('mp-p2-popover');
+      if (p1Pop) p1Pop.classList.remove('open');
+      if (p2Pop) p2Pop.classList.remove('open');
+    }
+
+    function toggleColorPopover(event, playerNum) {
+      event.stopPropagation();
+      const t = I18N[currentLang];
+      if (myPlayerSeat !== playerNum) {
+        showToast(t.mpCannotEditOther);
+        return;
+      }
+
+      const targetPop = document.getElementById(playerNum === 1 ? 'mp-p1-popover' : 'mp-p2-popover');
+      const otherPop = document.getElementById(playerNum === 1 ? 'mp-p2-popover' : 'mp-p1-popover');
+      if (otherPop) otherPop.classList.remove('open');
+      if (targetPop) targetPop.classList.toggle('open');
+    }
+
+    function applyPlayerColors() {
+      const root = document.documentElement;
+      root.style.setProperty('--p1-color', mpPlayer1Color.hex);
+      root.style.setProperty('--p1-glow', `rgba(${mpPlayer1Color.rgb}, 0.52)`);
+      root.style.setProperty('--p1-tint', `rgba(${mpPlayer1Color.rgb}, 0.17)`);
+
+      root.style.setProperty('--p2-color', mpPlayer2Color.hex);
+      root.style.setProperty('--p2-glow', `rgba(${mpPlayer2Color.rgb}, 0.52)`);
+      root.style.setProperty('--p2-tint', `rgba(${mpPlayer2Color.rgb}, 0.17)`);
+
+      const slot1Avatar = document.getElementById('mp-slot1-avatar');
+      const slot2Avatar = document.getElementById('mp-slot2-avatar');
+      const gameP1Avatar = document.getElementById('mp-p1-avatar-svg');
+      const gameP2Avatar = document.getElementById('mp-p2-avatar-svg');
+      const p1ColorBtn = document.getElementById('mp-p1-color-btn');
+      const p2ColorBtn = document.getElementById('mp-p2-color-btn');
+
+      if (slot1Avatar) slot1Avatar.setAttribute('stroke', mpPlayer1Color.hex);
+      if (slot2Avatar) slot2Avatar.setAttribute('stroke', mpPlayer2Color.hex);
+      if (gameP1Avatar) gameP1Avatar.setAttribute('stroke', mpPlayer1Color.hex);
+      if (gameP2Avatar) gameP2Avatar.setAttribute('stroke', mpPlayer2Color.hex);
+      if (p1ColorBtn) p1ColorBtn.style.backgroundColor = mpPlayer1Color.hex;
+      if (p2ColorBtn) p2ColorBtn.style.backgroundColor = mpPlayer2Color.hex;
+
+      renderColorSwatches();
+      if (document.getElementById('screen-multiplayer').classList.contains('active')) {
+        updateMpKeysUI();
+        updateMpTurnTimerUI();
+      }
+    }
+
+    function renderColorSwatches() {
+      const p1Container = document.getElementById('mp-p1-popover');
+      const p2Container = document.getElementById('mp-p2-popover');
+      if (!p1Container || !p2Container) return;
+
+      p1Container.innerHTML = '';
+      p2Container.innerHTML = '';
+
+      PLAYER_COLORS.forEach(col => {
+        const b1 = document.createElement('button');
+        b1.type = 'button';
+        const isP1Selected = mpPlayer1Color.id === col.id;
+        const isP1Taken = mpPlayer2Color.id === col.id;
+        b1.className = `color-swatch-btn ${isP1Selected ? 'selected-swatch' : ''} ${isP1Taken ? 'taken-swatch' : ''}`;
+        b1.style.backgroundColor = col.hex;
+        b1.setAttribute('aria-label', `Player 1 ${col.id}`);
+        b1.onclick = (e) => {
+          e.stopPropagation();
+          selectPlayerColor(1, col.id);
+        };
+        p1Container.appendChild(b1);
+
+        const b2 = document.createElement('button');
+        b2.type = 'button';
+        const isP2Selected = mpPlayer2Color.id === col.id;
+        const isP2Taken = mpPlayer1Color.id === col.id;
+        b2.className = `color-swatch-btn ${isP2Selected ? 'selected-swatch' : ''} ${isP2Taken ? 'taken-swatch' : ''}`;
+        b2.style.backgroundColor = col.hex;
+        b2.setAttribute('aria-label', `Player 2 ${col.id}`);
+        b2.onclick = (e) => {
+          e.stopPropagation();
+          selectPlayerColor(2, col.id);
+        };
+        p2Container.appendChild(b2);
+      });
+    }
+
+    function selectPlayerColor(playerNum, colorId) {
+      const t = I18N[currentLang];
+      if (myPlayerSeat !== playerNum) {
+        showToast(t.mpCannotEditOther);
+        return;
+      }
+
+      const chosen = PLAYER_COLORS.find(c => c.id === colorId);
+      if (!chosen) return;
+
+      if (playerNum === 1 && mpPlayer2Color.id === colorId) {
+        showToast(t.mpColorTaken);
+        return;
+      }
+      if (playerNum === 2 && mpPlayer1Color.id === colorId) {
+        showToast(t.mpColorTaken);
+        return;
+      }
+
+      if (playerNum === 1) mpPlayer1Color = chosen;
+      else mpPlayer2Color = chosen;
+
+      applyPlayerColors();
+      closeAllColorPopovers();
+
+      publishRoomEvent({
+        type: 'CUSTOMIZE_PLAYER',
+        p1Name: mpPlayer1Name,
+        p2Name: mpPlayer2Name,
+        p1ColorId: mpPlayer1Color.id,
+        p2ColorId: mpPlayer2Color.id
+      });
+    }
+
+    function resetMultiplayerNamesAndColors() {
+      myPlayerSeat = 1;
+      mpPlayer1Name = 'Player 1';
+      mpPlayer2Name = 'Player 2';
+      mpPlayer1Color = PLAYER_COLORS[0];
+      mpPlayer2Color = PLAYER_COLORS[1];
+
+      const p1Input = document.getElementById('mp-p1-name-input');
+      const p2Input = document.getElementById('mp-p2-name-input');
+      if (p1Input) p1Input.value = mpPlayer1Name;
+      if (p2Input) p2Input.value = mpPlayer2Name;
+
+      closeAllColorPopovers();
+      syncPlayerNameLabels();
+      applyPlayerColors();
+      updateLobbySeatLocks();
+    }
+
+    function updateLobbySeatLocks() {
+      const p1Input = document.getElementById('mp-p1-name-input');
+      const p2Input = document.getElementById('mp-p2-name-input');
+      const p1EditRow = document.getElementById('mp-p1-edit-row');
+      const p2EditRow = document.getElementById('mp-p2-edit-row');
+      const p1Icon = document.getElementById('mp-p1-field-icon');
+      const p2Icon = document.getElementById('mp-p2-field-icon');
+      const p1ColorBtn = document.getElementById('mp-p1-color-btn');
+      const p2ColorBtn = document.getElementById('mp-p2-color-btn');
+
+      if (!p1Input || !p2Input) return;
+
+      if (myPlayerSeat === 1) {
+        p1Input.disabled = false;
+        p1EditRow.classList.remove('locked-field');
+        p1Icon.innerHTML = ICON_PENCIL;
+        if (p1ColorBtn) p1ColorBtn.classList.remove('locked-color-trigger');
+
+        p2Input.disabled = true;
+        p2EditRow.classList.add('locked-field');
+        p2Icon.innerHTML = ICON_LOCK;
+        if (p2ColorBtn) p2ColorBtn.classList.add('locked-color-trigger');
+      } else {
+        p1Input.disabled = true;
+        p1EditRow.classList.add('locked-field');
+        p1Icon.innerHTML = ICON_LOCK;
+        if (p1ColorBtn) p1ColorBtn.classList.add('locked-color-trigger');
+
+        p2Input.disabled = false;
+        p2EditRow.classList.remove('locked-field');
+        p2Icon.innerHTML = ICON_PENCIL;
+        if (p2ColorBtn) p2ColorBtn.classList.remove('locked-color-trigger');
+      }
+
+      renderColorSwatches();
+    }
+
+    function handlePlayerNameChange(playerNum, rawVal) {
+      if (myPlayerSeat !== playerNum) return;
+      const cleaned = rawVal.slice(0, 12);
+      if (playerNum === 1) {
+        mpPlayer1Name = cleaned.trim() || 'Player 1';
+      } else {
+        mpPlayer2Name = cleaned.trim() || 'Player 2';
+      }
+      syncPlayerNameLabels();
+    }
+
+    function finalizePlayerName(playerNum) {
+      if (myPlayerSeat !== playerNum) return;
+      if (playerNum === 1) {
+        const input = document.getElementById('mp-p1-name-input');
+        mpPlayer1Name = input.value.trim() || 'Player 1';
+        input.value = mpPlayer1Name;
+      } else {
+        const input = document.getElementById('mp-p2-name-input');
+        mpPlayer2Name = input.value.trim() || 'Player 2';
+        input.value = mpPlayer2Name;
+      }
+      syncPlayerNameLabels();
+      publishRoomEvent({
+        type: 'CUSTOMIZE_PLAYER',
+        p1Name: mpPlayer1Name,
+        p2Name: mpPlayer2Name,
+        p1ColorId: mpPlayer1Color.id,
+        p2ColorId: mpPlayer2Color.id
+      });
+    }
+
+    function promptRenamePlayer(playerNum) {
+      const t = I18N[currentLang];
+      if (myPlayerSeat !== playerNum) {
+        showToast(t.mpCannotEditOther);
+        return;
+      }
+      const currentName = playerNum === 1 ? mpPlayer1Name : mpPlayer2Name;
+      const entered = window.prompt(`${t.mpRenamePrompt} Player ${playerNum}:`, currentName);
+      if (entered !== null && entered.trim() !== '') {
+        const trimmed = entered.trim().slice(0, 12);
+        if (playerNum === 1) {
+          mpPlayer1Name = trimmed;
+          document.getElementById('mp-p1-name-input').value = trimmed;
+        } else {
+          mpPlayer2Name = trimmed;
+          document.getElementById('mp-p2-name-input').value = trimmed;
+        }
+        syncPlayerNameLabels();
+        publishRoomEvent({
+          type: 'CUSTOMIZE_PLAYER',
+          p1Name: mpPlayer1Name,
+          p2Name: mpPlayer2Name,
+          p1ColorId: mpPlayer1Color.id,
+          p2ColorId: mpPlayer2Color.id
+        });
+      }
+    }
+
+    function syncPlayerNameLabels() {
+      document.getElementById('mp-p1-label').textContent = mpPlayer1Name;
+      document.getElementById('mp-p2-label').textContent = mpPlayer2Name;
+    }
+
+    /* ==================== NAVIGATION & MODALS ==================== */
+    function showScreen(screenId) {
+      syncViewportHeight();
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add('open');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('open');
+    }
+
+    function closeModalOnBg(event, modalId) {
+      if (event.target.id === modalId) closeModal(modalId);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    /* ==================== EXIT CONFIRMATION ("LANJUT" / "KELUAR") ==================== */
+    function openExitConfirm(mode) {
+      const t = I18N[currentLang];
+      pendingExitMode = mode;
+      isExitModalPaused = true;
+
+      if (mode === 'solo') {
+        clearInterval(timerInterval);
+        document.getElementById('exit-modal-desc').textContent = t.exitDescSolo;
+      } else {
+        clearInterval(mpTotalTimerInterval);
+        clearInterval(mpTurnTimerInterval);
+        document.getElementById('exit-modal-desc').textContent = t.exitDescMp;
+      }
+
+      document.getElementById('exit-modal-title').textContent = t.exitTitle;
+      document.getElementById('exit-continue-btn').textContent = t.exitContinue;
+      document.getElementById('exit-leave-btn').textContent = t.exitLeave;
+      openModal('modal-exit-confirm');
+    }
+
+    function resumeGameFromExitModal() {
+      closeModal('modal-exit-confirm');
+      if (!isExitModalPaused) return;
+      isExitModalPaused = false;
+
+      if (pendingExitMode === 'solo') {
+        timerInterval = setInterval(() => {
+          elapsedSeconds++;
+          updateTimerDisplay();
+        }, 1000);
+      } else if (pendingExitMode === 'multiplayer') {
+        mpTotalTimerInterval = setInterval(() => {
+          mpTotalSeconds++;
+          updateMpTotalTimerDisplay();
+        }, 1000);
+
+        mpTurnTimerInterval = setInterval(() => {
+          mpTurnTimeLeft--;
+          updateMpTurnTimerUI();
+          if (mpTurnTimeLeft <= 0) {
+            clearInterval(mpTurnTimerInterval);
+            if (mpActiveTurn === myPlayerSeat) {
+              publishRoomEvent({
+                type: 'TIMEOUT_LOSS',
+                loserSeat: mpActiveTurn
+              });
+              handleMpTimeoutLoss(mpActiveTurn);
+            }
+          }
+        }, 1000);
+      }
+      pendingExitMode = null;
+    }
+
+    function confirmLeaveActiveGame() {
+      closeModal('modal-exit-confirm');
+      isExitModalPaused = false;
+
+      if (pendingExitMode === 'solo') {
+        clearInterval(timerInterval);
+        showScreen('screen-home');
+      } else if (pendingExitMode === 'multiplayer') {
+        clearInterval(mpTotalTimerInterval);
+        clearInterval(mpTurnTimerInterval);
+        publishRoomEvent({ type: 'PLAYER_LEFT' });
+        cleanupMultiplayerSession();
+        showScreen('screen-home');
+      }
+
+      pendingExitMode = null;
+    }
+
+    function handleWinBackHome() {
+      if (lastWinWasMultiplayer) {
+        cleanupMultiplayerSession();
+        lastWinWasMultiplayer = false;
+      }
+      showScreen('screen-home');
+    }
+
+    /* ==================== SHARED DICTIONARY CHECK ==================== */
+    function pickRandomWords(pool, count) {
+      const copy = [...pool];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, count);
+    }
+
+    async function isValidDictionaryWord(word, targetWord) {
+      if (word === targetWord) return true;
+      if (currentLang === 'id') return VALID_DICT_ID.has(word);
+      if (VALID_DICT_EN.has(word)) return true;
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 1400);
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word.toLowerCase()}`, {
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          VALID_DICT_EN.add(word);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function evaluateGuess(guess, target) {
+      const result = Array(5).fill('absent');
+      const targetChars = target.split('');
+      const used = Array(5).fill(false);
+
+      for (let i = 0; i < 5; i++) {
+        if (guess[i] === targetChars[i]) {
+          result[i] = 'correct';
+          used[i] = true;
+        }
+      }
+
+      for (let i = 0; i < 5; i++) {
+        if (result[i] === 'correct') continue;
+        for (let j = 0; j < 5; j++) {
+          if (!used[j] && guess[i] === targetChars[j]) {
+            result[i] = 'present';
+            used[j] = true;
+            break;
+          }
+        }
+      }
+      return result;
+    }
+
+    function updateKeyboardKeyColor(kbId, letter, status) {
+      const keyBtn = document.querySelector(`#${kbId} .key-btn[data-key="${letter}"]`);
+      if (!keyBtn) return;
+      if (status === 'correct') {
+        keyBtn.classList.remove('present', 'absent');
+        keyBtn.classList.add('correct');
+      } else if (status === 'present' && !keyBtn.classList.contains('correct')) {
+        keyBtn.classList.remove('absent');
+        keyBtn.classList.add('present');
+      } else if (status === 'absent' && !keyBtn.classList.contains('correct') && !keyBtn.classList.contains('present')) {
+        keyBtn.classList.add('absent');
+      }
+    }
+
+    /* ==================== SOLO GAME ENGINE ==================== */
+    function startSoloGame() {
+      const pool = currentLang === 'en' ? TARGET_WORDS_EN : TARGET_WORDS_ID;
+      questions = pickRandomWords(pool, 5);
+      currentQIndex = 0;
+      keysRemaining = 3;
+      questionResults = [];
+      document.getElementById('key-counter').textContent = `${keysRemaining}/3`;
+
+      showScreen('screen-game');
+      setupSoloBoard();
+    }
+
+    function setupSoloBoard() {
+      currentRow = 0;
+      isAnimating = false;
+      hintedCols = new Set();
+      boardState = Array.from({ length: 6 }, () => Array(5).fill(''));
+
+      const gridEl = document.getElementById('word-grid');
+      gridEl.innerHTML = '';
+      for (let r = 0; r < 6; r++) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'grid-row';
+        rowEl.id = `grid-row-${r}`;
+        for (let c = 0; c < 5; c++) {
+          const tileEl = document.createElement('div');
+          tileEl.className = 'tile';
+          tileEl.id = `tile-${r}-${c}`;
+          rowEl.appendChild(tileEl);
+        }
+        gridEl.appendChild(rowEl);
+      }
+
+      document.querySelectorAll('#solo-keyboard .key-btn').forEach(btn => {
+        btn.classList.remove('correct', 'present', 'absent');
+      });
+
+      const qNum = currentQIndex + 1;
+      document.getElementById('question-counter').textContent = `${qNum}/5`;
+      document.getElementById('progress-fill').style.height = `${qNum * 20}%`;
+
+      renderQuestionTimeBars();
+      resetAndStartTimer();
+    }
+
+    function resetAndStartTimer() {
+      clearInterval(timerInterval);
+      elapsedSeconds = 0;
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(elapsedSeconds / 60);
+      const secs = elapsedSeconds % 60;
+      document.getElementById('game-timer').textContent = `${mins} : ${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function formatShortDuration(sec) {
+      if (sec < 60) return `${sec}s`;
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function formatClockDuration(sec) {
+      const rounded = Math.round(sec);
+      const m = Math.floor(rounded / 60);
+      const s = rounded % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function getTimeCategory(sec) {
+      const safeSec = Math.max(1, sec);
+      if (safeSec < 60) {
+        const widthPct = Math.round(16 + (safeSec / 60) * 36);
+        return { colorClass: 'green', widthPct };
+      }
+      if (safeSec < 120) {
+        const widthPct = Math.round(53 + ((safeSec - 60) / 60) * 27);
+        return { colorClass: 'yellow', widthPct };
+      }
+      const widthPct = Math.min(100, Math.round(81 + ((safeSec - 120) / 60) * 19));
+      return { colorClass: 'red', widthPct };
+    }
+
+    function renderQuestionTimeBars() {
+      const container = document.getElementById('q-bar-list');
+      container.innerHTML = '';
+
+      for (let i = 0; i < 5; i++) {
+        const row = document.createElement('div');
+        row.className = 'q-bar-item';
+
+        const numSpan = document.createElement('span');
+        numSpan.className = 'q-num';
+        numSpan.textContent = `${i + 1}`;
+        row.appendChild(numSpan);
+
+        const trackBg = document.createElement('div');
+        trackBg.className = 'q-bar-track-bg';
+
+        const bar = document.createElement('div');
+        const timeLabel = document.createElement('span');
+
+        if (questionResults[i]) {
+          const sec = questionResults[i].seconds;
+          const cat = getTimeCategory(sec);
+          bar.className = `q-pill-bar ${cat.colorClass}`;
+          bar.style.width = `${cat.widthPct}%`;
+
+          timeLabel.className = 'q-time-text';
+          timeLabel.textContent = formatShortDuration(sec);
+        } else {
+          bar.className = 'q-pill-bar pending';
+          timeLabel.className = 'q-time-text muted';
+          timeLabel.textContent = '--';
+        }
+
+        trackBg.appendChild(bar);
+        row.appendChild(trackBg);
+        row.appendChild(timeLabel);
+        container.appendChild(row);
+      }
+    }
+
+    function handleSoloKeyInput(key) {
+      if (isAnimating) return;
+
+      if (key === 'BACKSPACE') {
+        for (let c = 4; c >= 0; c--) {
+          if (boardState[currentRow][c] !== '' && !hintedCols.has(c)) {
+            boardState[currentRow][c] = '';
+            document.getElementById(`tile-${currentRow}-${c}`).textContent = '';
+            break;
+          }
+        }
+        return;
+      }
+
+      if (key === 'ENTER') {
+        submitSoloGuess();
+        return;
+      }
+
+      if (/^[A-Z]$/.test(key)) {
+        for (let c = 0; c < 5; c++) {
+          if (boardState[currentRow][c] === '') {
+            boardState[currentRow][c] = key;
+            const tile = document.getElementById(`tile-${currentRow}-${c}`);
+            tile.textContent = key;
+            tile.classList.remove('pop');
+            void tile.offsetWidth;
+            tile.classList.add('pop');
+            break;
+          }
+        }
+      }
+    }
+
+    function useHintKey() {
+      if (isAnimating) return;
+      const t = I18N[currentLang];
+      if (keysRemaining <= 0) {
+        showToast(t.noKeysLeft);
+        return;
+      }
+
+      const target = questions[currentQIndex];
+      let revealIndex = -1;
+      for (let c = 0; c < 5; c++) {
+        if (boardState[currentRow][c] !== target[c]) {
+          revealIndex = c;
+          break;
+        }
+      }
+
+      if (revealIndex === -1) {
+        showToast(t.allLettersRevealed);
+        return;
+      }
+
+      keysRemaining--;
+      document.getElementById('key-counter').textContent = `${keysRemaining}/3`;
+      boardState[currentRow][revealIndex] = target[revealIndex];
+      hintedCols.add(revealIndex);
+
+      const tile = document.getElementById(`tile-${currentRow}-${revealIndex}`);
+      tile.textContent = target[revealIndex];
+      tile.classList.add('hinted', 'pop');
+      showToast(t.hintUsed);
+    }
+
+    async function submitSoloGuess() {
+      const t = I18N[currentLang];
+      const guess = boardState[currentRow].join('');
+
+      if (guess.length < 5) {
+        const rowEl = document.getElementById(`grid-row-${currentRow}`);
+        rowEl.classList.remove('shake');
+        void rowEl.offsetWidth;
+        rowEl.classList.add('shake');
+        showToast(t.notEnoughLetters);
+        return;
+      }
+
+      isAnimating = true;
+      const target = questions[currentQIndex];
+      const valid = await isValidDictionaryWord(guess, target);
+      if (!valid) {
+        isAnimating = false;
+        const rowEl = document.getElementById(`grid-row-${currentRow}`);
+        rowEl.classList.remove('shake');
+        void rowEl.offsetWidth;
+        rowEl.classList.add('shake');
+        showToast(t.wordNotFound);
+        return;
+      }
+
+      const evaluation = evaluateGuess(guess, target);
+      for (let c = 0; c < 5; c++) {
+        const tile = document.getElementById(`tile-${currentRow}-${c}`);
+        setTimeout(() => {
+          tile.classList.add('flip');
+          setTimeout(() => {
+            tile.classList.remove('hinted');
+            tile.classList.add(evaluation[c]);
+            updateKeyboardKeyColor('solo-keyboard', guess[c], evaluation[c]);
+          }, 260);
+        }, c * 140);
+      }
+
+      setTimeout(() => {
+        if (guess === target) {
+          clearInterval(timerInterval);
+          questionResults.push({ word: target, seconds: Math.max(1, elapsedSeconds), solved: true });
+          renderQuestionTimeBars();
+          showToast(t.solvedMsg);
+
+          setTimeout(() => {
+            if (currentQIndex < 4) {
+              currentQIndex++;
+              setupSoloBoard();
+            } else {
+              finishSoloGame(true);
+            }
+          }, 950);
+        } else if (currentRow >= 5) {
+          clearInterval(timerInterval);
+          questionResults.push({ word: target, seconds: Math.max(1, elapsedSeconds), solved: false });
+          renderQuestionTimeBars();
+          showToast(`${t.failedWordMsg} ${target}`);
+          setTimeout(() => finishSoloGame(false), 1600);
+        } else {
+          currentRow++;
+          hintedCols = new Set();
+          isAnimating = false;
+        }
+      }, 5 * 140 + 340);
+    }
+
+    function recordDeviceActivity({ mode, firstWord, won, scoreSummary, questions: items }) {
+      const totalSeconds = items.reduce((acc, item) => acc + item.seconds, 0);
+      const avgSeconds = items.length > 0 ? Math.round(totalSeconds / items.length) : 0;
+
+      statsData.played++;
+      if (won) {
+        statsData.won++;
+        statsData.streak++;
+        if (statsData.streak > statsData.maxStreak) statsData.maxStreak = statsData.streak;
+      } else {
+        statsData.losses++;
+        statsData.streak = 0;
+      }
+
+      const now = Date.now();
+      const newRecord = {
+        id: now,
+        mode: mode || 'SOLO',
+        firstWord: firstWord || 'WORLD',
+        avgSeconds,
+        won,
+        scoreSummary: scoreSummary || '',
+        playedAt: formatDeviceTimestamp(now),
+        questions: items.map(q => ({ word: q.word, seconds: q.seconds }))
+      };
+
+      statsData.history.unshift(newRecord);
+      selectedHistoryId = newRecord.id;
+      saveDeviceStats();
+    }
+
+    function finishSoloGame(won) {
+      clearInterval(timerInterval);
+      lastWinWasMultiplayer = false;
+
+      recordDeviceActivity({
+        mode: 'SOLO',
+        firstWord: questions[0] || 'WORLD',
+        won,
+        scoreSummary: `${questionResults.filter(q => q.solved).length}/5`,
+        questions: questionResults
+      });
+
+      if (won) {
+        const t = I18N[currentLang];
+        document.getElementById('win-counter-text').textContent = `${statsData.won}/${statsData.played}`;
+        document.getElementById('win-title-text').textContent = t.winTitle;
+        document.getElementById('win-desc-text').textContent = t.winDesc;
+        showScreen('screen-win');
+      } else {
+        openStatsScreen();
+      }
+    }
+
+    /* ==================== CROSS-DEVICE MULTIPLAYER LOBBY & SYNC ==================== */
+    function openMultiplayerLobby() {
+      cleanupMultiplayerSession();
+      ensureTransportAlive();
+
+      mpPlayersCount = 1;
+      myPlayerSeat = 1;
+      mpHostDeviceId = devicePlayerId;
+
+      mpHostedCode = String(Math.floor(1000 + Math.random() * 9000));
+      mpTeamCode = mpHostedCode;
+
+      document.getElementById('mp-generated-code').textContent = mpTeamCode;
+      document.getElementById('mp-join-input').value = '';
+      updateNetStatusUI();
+      updateLobbySeatLocks();
+      updateMpLobbyUI();
+      openModal('modal-multiplayer');
+
+      subscribeToRoom(mpTeamCode);
+      clearInterval(mpHostHeartbeat);
+      mpHostHeartbeat = setInterval(() => {
+        if (myPlayerSeat === 1 && document.getElementById('modal-multiplayer').classList.contains('open')) {
+          broadcastHostState();
+        }
+      }, 1500);
+    }
+
+    function cleanupMultiplayerSession() {
+      clearInterval(pendingJoinInterval);
+      clearTimeout(pendingJoinTimeout);
+      clearInterval(mpHostHeartbeat);
+      unsubscribeRoom();
+      mpHostedCode = '';
+      mpHostDeviceId = '';
+      mpPlayer2DeviceId = '';
+      mpPlayersCount = 1;
+      resetMultiplayerNamesAndColors();
+    }
+
+    function closeMultiplayerLobbyModal() {
+      closeAllColorPopovers();
+      closeModal('modal-multiplayer');
+      publishRoomEvent({ type: 'PLAYER_LEFT' });
+      cleanupMultiplayerSession();
+    }
+
+    function selectMpTime(seconds) {
+      if (myPlayerSeat !== 1) return;
+      mpSelectedTurnSeconds = seconds;
+      document.querySelectorAll('.time-opt-btn').forEach(btn => {
+        btn.classList.toggle('selected', Number(btn.dataset.sec) === seconds);
+      });
+      publishRoomEvent({
+        type: 'TIME_CHANGED',
+        turnSeconds: seconds
+      });
+    }
+
+    function copyTeamCode() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(mpTeamCode).catch(() => {});
+      }
+      showToast(`${I18N[currentLang].copiedToast} (${mpTeamCode})`);
+    }
+
+    function updateMpLobbyUI() {
+      const t = I18N[currentLang];
+      const countBadge = document.getElementById('mp-room-count-badge');
+      const slot1Status = document.getElementById('mp-slot1-status');
+      const slot2Card = document.getElementById('mp-slot2-card');
+      const slot2Status = document.getElementById('mp-slot2-status');
+      const startBtn = document.getElementById('mp-start-btn');
+
+      slot1Status.textContent = t.mpSlotReady;
+      slot1Status.style.color = 'var(--text-primary)';
+      countBadge.textContent = `${mpPlayersCount}/2`;
+
+      if (mpPlayersCount >= 2) {
+        countBadge.style.color = 'var(--text-primary)';
+        slot2Card.classList.remove('slot-p2-empty');
+        slot2Card.classList.add('slot-p2-ready');
+        slot2Status.textContent = t.mpSlotReady;
+        slot2Status.style.color = 'var(--text-primary)';
+        if (myPlayerSeat === 1) {
+          startBtn.classList.remove('locked-btn');
+        } else {
+          startBtn.classList.add('locked-btn');
+        }
+      } else {
+        countBadge.style.color = 'var(--text-secondary)';
+        slot2Card.classList.add('slot-p2-empty');
+        slot2Card.classList.remove('slot-p2-ready');
+        slot2Status.textContent = t.mpSlotWaiting;
+        slot2Status.style.color = 'var(--text-muted)';
+        startBtn.classList.add('locked-btn');
+      }
+    }
+
+    function handleJoinCodeInput(inputEl) {
+      const t = I18N[currentLang];
+      const digitsOnly = inputEl.value.replace(/\D/g, '').slice(0, 4);
+      inputEl.value = digitsOnly;
+
+      if (digitsOnly.length === 4 && mpHostedCode && digitsOnly === mpHostedCode) {
+        inputEl.value = '';
+        showToast(t.mpSelfJoinBlocked);
+      }
+    }
+
+    function joinWithTeamCode() {
+      const t = I18N[currentLang];
+      const inputEl = document.getElementById('mp-join-input');
+      const raw = inputEl.value.replace(/\D/g, '');
+
+      if (raw.length !== 4) {
+        inputEl.focus();
+        showToast(t.mpInvalidCode);
+        return;
+      }
+
+      if (mpHostedCode && raw === mpHostedCode) {
+        inputEl.value = '';
+        showToast(t.mpSelfJoinBlocked);
+        return;
+      }
+
+      if (mpPlayersCount >= 2 && myPlayerSeat === 2 && raw === mpTeamCode) {
+        showToast(t.mpJoinedToast);
+        return;
+      }
+
+      ensureTransportAlive();
+      clearInterval(mpHostHeartbeat);
+      clearInterval(pendingJoinInterval);
+      clearTimeout(pendingJoinTimeout);
+
+      mpTeamCode = raw;
+      subscribeToRoom(raw);
+      showToast(t.mpJoiningToast);
+
+      const sendJoinReq = () => {
+        if (mqttClient && subscribedTopic) {
+          mqttClient.subscribe(subscribedTopic, { qos: 0 });
+        }
+        publishRoomEvent({
+          type: 'JOIN_REQUEST',
+          guestDeviceId: devicePlayerId,
+          p2Name: mpPlayer2Name,
+          p2ColorId: mpPlayer2Color.id
+        });
+      };
+
+      setTimeout(sendJoinReq, 200);
+      pendingJoinInterval = setInterval(sendJoinReq, 900);
+
+      pendingJoinTimeout = setTimeout(() => {
+        clearInterval(pendingJoinInterval);
+        if (myPlayerSeat !== 2 || mpPlayersCount < 2) {
+          showToast(t.mpRoomNotFound);
+          if (mpHostedCode) {
+            mpTeamCode = mpHostedCode;
+            subscribeToRoom(mpTeamCode);
+            mpHostHeartbeat = setInterval(() => {
+              if (myPlayerSeat === 1 && document.getElementById('modal-multiplayer').classList.contains('open')) {
+                broadcastHostState();
+              }
+            }, 1500);
+          }
+        }
+      }, 9500);
+    }
+
+    function attemptStartMultiplayerMatch() {
+      const t = I18N[currentLang];
+      if (mpPlayersCount < 2) {
+        showToast(t.mpNeedPlayer2);
+        return;
+      }
+      if (myPlayerSeat !== 1) {
+        showToast(t.mpOnlyHostStart);
+        return;
+      }
+      startMultiplayerMatch();
+    }
+
+    function startMultiplayerMatch(syncedWords = null, syncedTime = null) {
+      finalizePlayerName(1);
+      finalizePlayerName(2);
+      closeAllColorPopovers();
+      closeModal('modal-multiplayer');
+      clearInterval(mpHostHeartbeat);
+      clearInterval(pendingJoinInterval);
+
+      if (syncedTime) mpSelectedTurnSeconds = syncedTime;
+
+      const pool = currentLang === 'en' ? TARGET_WORDS_EN : TARGET_WORDS_ID;
+      mpWords = syncedWords || pickRandomWords(pool, 8);
+      mpRoundIndex = 0;
+      mpP1Score = 0;
+      mpP2Score = 0;
+      mpP1Keys = 3;
+      mpP2Keys = 3;
+      mpActiveTurn = 1;
+      mpRoundResults = [];
+
+      syncPlayerNameLabels();
+      applyPlayerColors();
+      updateMpKeysUI();
+      updateMpScoreDots();
+
+      if (!syncedWords && myPlayerSeat === 1) {
+        publishRoomEvent({
+          type: 'START_MATCH',
+          words: mpWords,
+          turnSeconds: mpSelectedTurnSeconds,
+          p1Name: mpPlayer1Name,
+          p2Name: mpPlayer2Name,
+          p1ColorId: mpPlayer1Color.id,
+          p2ColorId: mpPlayer2Color.id
+        });
+      }
+
+      clearInterval(mpTotalTimerInterval);
+      mpTotalSeconds = 0;
+      updateMpTotalTimerDisplay();
+      mpTotalTimerInterval = setInterval(() => {
+        mpTotalSeconds++;
+        updateMpTotalTimerDisplay();
+      }, 1000);
+
+      showScreen('screen-multiplayer');
+      setupMpRound();
+    }
+
+    function updateMpTotalTimerDisplay() {
+      const m = Math.floor(mpTotalSeconds / 60);
+      const s = mpTotalSeconds % 60;
+      document.getElementById('mp-total-timer').textContent = `${m} : ${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function updateMpKeysUI() {
+      document.getElementById('mp-p1-keys-text').textContent = `${mpP1Keys}/3`;
+      document.getElementById('mp-p2-keys-text').textContent = `${mpP2Keys}/3`;
+
+      const activeKeys = mpActiveTurn === 1 ? mpP1Keys : mpP2Keys;
+      const sideCounter = document.getElementById('mp-active-key-counter');
+      sideCounter.textContent = `${activeKeys}/3`;
+      sideCounter.style.color = mpActiveTurn === 1 ? mpPlayer1Color.hex : mpPlayer2Color.hex;
+    }
+
+    function updateMpScoreDots() {
+      const p1Dots = document.querySelectorAll('#mp-p1-dots .mp-dot');
+      const p2Dots = document.querySelectorAll('#mp-p2-dots .mp-dot');
+
+      p1Dots.forEach((dot, idx) => {
+        dot.classList.toggle('filled-p1', idx < mpP1Score);
+      });
+      p2Dots.forEach((dot, idx) => {
+        dot.classList.toggle('filled-p2', idx < mpP2Score);
+      });
+    }
+
+    function setupMpRound() {
+      mpCurrentRow = 0;
+      mpHintedCols = new Set();
+      mpIsAnimating = false;
+      mpRows = [];
+      mpRoundStartSec = mpTotalSeconds;
+
+      for (let r = 0; r < 6; r++) {
+        mpRows.push({
+          owner: (r % 2 === 0) ? 1 : 2,
+          letters: ['', '', '', '', ''],
+          evaluated: false,
+          states: []
+        });
+      }
+
+      document.querySelectorAll('#mp-keyboard .key-btn').forEach(btn => {
+        btn.classList.remove('correct', 'present', 'absent');
+      });
+
+      const roundNum = mpRoundIndex + 1;
+      document.getElementById('mp-round-counter').textContent = `${roundNum}/8`;
+      document.getElementById('mp-progress-fill').style.height = `${(roundNum / 8) * 100}%`;
+
+      renderMpGrid();
+      setMpTurn(mpActiveTurn);
+    }
+
+    function renderMpGrid() {
+      const gridEl = document.getElementById('mp-word-grid');
+      gridEl.innerHTML = '';
+
+      mpRows.forEach((rowObj, rIdx) => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'grid-row';
+        rowEl.id = `mp-row-${rIdx}`;
+
+        const barEl = document.createElement('div');
+        barEl.className = 'row-turn-bar';
+        if (rIdx <= mpCurrentRow) {
+          barEl.classList.add(rowObj.owner === 1 ? 'p1' : 'p2');
+        }
+        rowEl.appendChild(barEl);
+
+        for (let c = 0; c < 5; c++) {
+          const tileEl = document.createElement('div');
+          tileEl.className = 'tile mp-tile';
+          tileEl.id = `mp-tile-${rIdx}-${c}`;
+          tileEl.textContent = rowObj.letters[c];
+
+          if (rowObj.evaluated && rowObj.states[c]) {
+            tileEl.classList.add(rowObj.states[c]);
+          } else if (rIdx === mpCurrentRow) {
+            tileEl.classList.add(mpActiveTurn === 1 ? 'active-p1-frame' : 'active-p2-frame');
+            if (mpHintedCols.has(c)) {
+              tileEl.classList.add('hinted');
+            }
+          }
+
+          rowEl.appendChild(tileEl);
+        }
+
+        gridEl.appendChild(rowEl);
+      });
+
+      const scrollWrap = document.getElementById('mp-grid-scroll');
+      scrollWrap.scrollTop = scrollWrap.scrollHeight;
+    }
+
+    function setMpTurn(playerNum) {
+      mpActiveTurn = playerNum;
+      if (mpRows[mpCurrentRow]) {
+        mpRows[mpCurrentRow].owner = playerNum;
+      }
+
+      const p1Box = document.getElementById('mp-p1-box');
+      const p2Box = document.getElementById('mp-p2-box');
+      p1Box.classList.toggle('active-turn-p1', playerNum === 1);
+      p2Box.classList.toggle('active-turn-p2', playerNum === 2);
+
+      updateMpKeysUI();
+      renderMpGrid();
+      startMpTurnTimer();
+    }
+
+    function startMpTurnTimer() {
+      clearInterval(mpTurnTimerInterval);
+      mpTurnTimeLeft = mpSelectedTurnSeconds;
+      updateMpTurnTimerUI();
+
+      mpTurnTimerInterval = setInterval(() => {
+        mpTurnTimeLeft--;
+        updateMpTurnTimerUI();
+
+        if (mpTurnTimeLeft <= 0) {
+          clearInterval(mpTurnTimerInterval);
+          if (mpActiveTurn === myPlayerSeat) {
+            publishRoomEvent({
+              type: 'TIMEOUT_LOSS',
+              loserSeat: mpActiveTurn
+            });
+            handleMpTimeoutLoss(mpActiveTurn);
+          }
+        }
+      }, 1000);
+    }
+
+    function updateMpTurnTimerUI() {
+      const numEl = document.getElementById('mp-turn-countdown');
+      const barEl = document.getElementById('mp-turn-bar');
+
+      numEl.textContent = Math.max(0, mpTurnTimeLeft);
+      numEl.classList.toggle('urgent', mpTurnTimeLeft <= 7);
+
+      const pct = Math.max(0, (mpTurnTimeLeft / mpSelectedTurnSeconds) * 100);
+      barEl.style.width = `${pct}%`;
+      barEl.style.backgroundColor = mpActiveTurn === 1 ? mpPlayer1Color.hex : mpPlayer2Color.hex;
+    }
+
+    function handleMpTimeoutLoss(loserSeat = mpActiveTurn) {
+      if (mpIsAnimating && !document.getElementById('screen-multiplayer').classList.contains('active')) return;
+      mpIsAnimating = true;
+      clearInterval(mpTurnTimerInterval);
+      const t = I18N[currentLang];
+      const loserName = loserSeat === 1 ? mpPlayer1Name : mpPlayer2Name;
+      const winnerNum = loserSeat === 1 ? 2 : 1;
+      const winnerName = winnerNum === 1 ? mpPlayer1Name : mpPlayer2Name;
+
+      showToast(`${loserName} ${t.mpTimeUpWin} ${winnerName}`);
+      setTimeout(() => {
+        finishMultiplayerMatch(winnerNum, 'timeout');
+      }, 1300);
+    }
+
+    function handleMpKeyInput(key, isRemote = false) {
+      if (mpIsAnimating) return;
+
+      if (!isRemote && mpActiveTurn !== myPlayerSeat) {
+        showToast(I18N[currentLang].mpWaitTurn);
+        return;
+      }
+
+      const rowObj = mpRows[mpCurrentRow];
+      if (!rowObj) return;
+
+      if (key === 'BACKSPACE') {
+        for (let c = 4; c >= 0; c--) {
+          if (rowObj.letters[c] !== '' && !mpHintedCols.has(c)) {
+            rowObj.letters[c] = '';
+            document.getElementById(`mp-tile-${mpCurrentRow}-${c}`).textContent = '';
+            if (!isRemote) {
+              publishRoomEvent({ type: 'KEY', key });
+            }
+            break;
+          }
+        }
+        return;
+      }
+
+      if (key === 'ENTER') {
+        if (!isRemote) {
+          publishRoomEvent({ type: 'KEY', key });
+        }
+        submitMpGuess();
+        return;
+      }
+
+      if (/^[A-Z]$/.test(key)) {
+        for (let c = 0; c < 5; c++) {
+          if (rowObj.letters[c] === '') {
+            rowObj.letters[c] = key;
+            const tile = document.getElementById(`mp-tile-${mpCurrentRow}-${c}`);
+            tile.textContent = key;
+            tile.classList.remove('pop');
+            void tile.offsetWidth;
+            tile.classList.add('pop');
+            if (!isRemote) {
+              publishRoomEvent({ type: 'KEY', key });
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    function useMpHintKey(isRemote = false) {
+      if (mpIsAnimating) return;
+      const t = I18N[currentLang];
+
+      if (!isRemote && mpActiveTurn !== myPlayerSeat) {
+        showToast(t.mpWaitTurn);
+        return;
+      }
+
+      const currentPlayerKeys = mpActiveTurn === 1 ? mpP1Keys : mpP2Keys;
+      if (currentPlayerKeys <= 0) {
+        showToast(t.noKeysLeft);
+        return;
+      }
+
+      const target = mpWords[mpRoundIndex];
+      const rowObj = mpRows[mpCurrentRow];
+      let revealIndex = -1;
+
+      for (let c = 0; c < 5; c++) {
+        if (rowObj.letters[c] !== target[c]) {
+          revealIndex = c;
+          break;
+        }
+      }
+
+      if (revealIndex === -1) {
+        showToast(t.allLettersRevealed);
+        return;
+      }
+
+      if (mpActiveTurn === 1) mpP1Keys--;
+      else mpP2Keys--;
+
+      updateMpKeysUI();
+
+      rowObj.letters[revealIndex] = target[revealIndex];
+      mpHintedCols.add(revealIndex);
+
+      const tile = document.getElementById(`mp-tile-${mpCurrentRow}-${revealIndex}`);
+      tile.textContent = target[revealIndex];
+      tile.classList.add('hinted', 'pop');
+      showToast(t.hintUsed);
+
+      if (!isRemote) {
+        publishRoomEvent({ type: 'HINT' });
+      }
+    }
+
+    async function submitMpGuess() {
+      const t = I18N[currentLang];
+      const rowObj = mpRows[mpCurrentRow];
+      const guess = rowObj.letters.join('');
+
+      if (guess.length < 5) {
+        const rowEl = document.getElementById(`mp-row-${mpCurrentRow}`);
+        rowEl.classList.remove('shake');
+        void rowEl.offsetWidth;
+        rowEl.classList.add('shake');
+        showToast(t.notEnoughLetters);
+        return;
+      }
+
+      mpIsAnimating = true;
+      const target = mpWords[mpRoundIndex];
+      const valid = await isValidDictionaryWord(guess, target);
+
+      if (!valid) {
+        mpIsAnimating = false;
+        const rowEl = document.getElementById(`mp-row-${mpCurrentRow}`);
+        rowEl.classList.remove('shake');
+        void rowEl.offsetWidth;
+        rowEl.classList.add('shake');
+        showToast(t.wordNotFound);
+        return;
+      }
+
+      const evaluation = evaluateGuess(guess, target);
+      rowObj.evaluated = true;
+      rowObj.states = evaluation;
+
+      for (let c = 0; c < 5; c++) {
+        const tile = document.getElementById(`mp-tile-${mpCurrentRow}-${c}`);
+        setTimeout(() => {
+          tile.classList.add('flip');
+          setTimeout(() => {
+            tile.classList.remove('hinted', 'active-p1-frame', 'active-p2-frame');
+            tile.classList.add(evaluation[c]);
+            updateKeyboardKeyColor('mp-keyboard', guess[c], evaluation[c]);
+          }, 260);
+        }, c * 130);
+      }
+
+      setTimeout(() => {
+        if (guess === target) {
+          clearInterval(mpTurnTimerInterval);
+          const roundDuration = Math.max(1, mpTotalSeconds - mpRoundStartSec);
+          mpRoundResults.push({ word: target, seconds: roundDuration });
+
+          if (mpActiveTurn === 1) mpP1Score++;
+          else mpP2Score++;
+
+          updateMpScoreDots();
+          const solverName = mpActiveTurn === 1 ? mpPlayer1Name : mpPlayer2Name;
+          showToast(`${t.mpPointFor} ${solverName}!`);
+
+          setTimeout(() => {
+            if (mpP1Score >= 4) {
+              finishMultiplayerMatch(1, 'points');
+            } else if (mpP2Score >= 4) {
+              finishMultiplayerMatch(2, 'points');
+            } else if (mpRoundIndex >= 7) {
+              const winner = mpP1Score >= mpP2Score ? 1 : 2;
+              finishMultiplayerMatch(winner, 'points');
+            } else {
+              mpRoundIndex++;
+              mpActiveTurn = (mpRoundIndex % 2 === 0) ? 1 : 2;
+              setupMpRound();
+            }
+          }, 1050);
+        } else {
+          mpCurrentRow++;
+          mpHintedCols = new Set();
+          const nextPlayer = mpActiveTurn === 1 ? 2 : 1;
+
+          if (mpCurrentRow >= mpRows.length) {
+            mpRows.push({
+              owner: nextPlayer,
+              letters: ['', '', '', '', ''],
+              evaluated: false,
+              states: []
+            });
+          }
+
+          mpIsAnimating = false;
+          setMpTurn(nextPlayer);
+        }
+      }, 5 * 130 + 320);
+    }
+
+    function finishMultiplayerMatch(winnerNum, reason) {
+      clearInterval(mpTotalTimerInterval);
+      clearInterval(mpTurnTimerInterval);
+
+      const t = I18N[currentLang];
+      const winnerName = winnerNum === 1 ? mpPlayer1Name : mpPlayer2Name;
+      const winnerScore = winnerNum === 1 ? mpP1Score : mpP2Score;
+
+      const recordedRounds = mpRoundResults.length > 0
+        ? mpRoundResults
+        : [{ word: mpWords[0] || 'WORLD', seconds: Math.max(1, mpTotalSeconds) }];
+
+      recordDeviceActivity({
+        mode: 'MULTIPLAYER',
+        firstWord: mpWords[0] || 'WORLD',
+        won: winnerNum === myPlayerSeat,
+        scoreSummary: `${mpPlayer1Name} ${mpP1Score}-${mpP2Score} ${mpPlayer2Name}`,
+        questions: recordedRounds
+      });
+
+      document.getElementById('win-counter-text').textContent = `${winnerScore}/4`;
+      document.getElementById('win-title-text').textContent = `${winnerName} ${t.mpWinTitleSuffix}`;
+      document.getElementById('win-desc-text').textContent = reason === 'timeout'
+        ? `${winnerName} ${t.mpWinDescTimeout}`
+        : `${winnerName} ${t.mpWinDescPoints}`;
+
+      lastWinWasMultiplayer = true;
+      cleanupMultiplayerSession();
+      showScreen('screen-win');
+    }
+
+    /* ==================== HANDLE INCOMING CROSS-DEVICE EVENTS ==================== */
+    function handleCrossDeviceMessage(msg) {
+      if (!msg || msg.code !== mpTeamCode) return;
+      const t = I18N[currentLang];
+
+      if (msg.type === 'JOIN_REQUEST' && myPlayerSeat === 1) {
+        if (msg.guestDeviceId === devicePlayerId) return;
+
+        if (mpPlayersCount >= 2 && mpPlayer2DeviceId && mpPlayer2DeviceId !== msg.guestDeviceId) {
+          publishRoomEvent({ type: 'ROOM_FULL', targetDeviceId: msg.guestDeviceId });
+          return;
+        }
+
+        const isNewJoin = mpPlayersCount < 2;
+        mpPlayersCount = 2;
+        mpPlayer2DeviceId = msg.guestDeviceId;
+
+        if (msg.p2Name) {
+          mpPlayer2Name = msg.p2Name;
+          document.getElementById('mp-p2-name-input').value = mpPlayer2Name;
+        }
+        if (msg.p2ColorId && msg.p2ColorId !== mpPlayer1Color.id) {
+          const c2 = PLAYER_COLORS.find(c => c.id === msg.p2ColorId);
+          if (c2) mpPlayer2Color = c2;
+        } else {
+          const fallbackCol = PLAYER_COLORS.find(c => c.id !== mpPlayer1Color.id) || PLAYER_COLORS[1];
+          mpPlayer2Color = fallbackCol;
+        }
+
+        syncPlayerNameLabels();
+        applyPlayerColors();
+        updateMpLobbyUI();
+        if (isNewJoin) {
+          showToast(`${mpPlayer2Name}: ${t.mpJoinedToast}`);
+        }
+
+        publishRoomEvent({
+          type: 'JOIN_ACCEPTED',
+          targetDeviceId: msg.guestDeviceId,
+          hostDeviceId: devicePlayerId,
+          turnSeconds: mpSelectedTurnSeconds,
+          p1Name: mpPlayer1Name,
+          p2Name: mpPlayer2Name,
+          p1ColorId: mpPlayer1Color.id,
+          p2ColorId: mpPlayer2Color.id
+        });
+        return;
+      }
+
+      if (msg.type === 'JOIN_ACCEPTED' && msg.targetDeviceId === devicePlayerId) {
+        clearInterval(pendingJoinInterval);
+        clearTimeout(pendingJoinTimeout);
+        myPlayerSeat = 2;
+        mpPlayersCount = 2;
+        mpHostDeviceId = msg.hostDeviceId || '';
+        mpSelectedTurnSeconds = msg.turnSeconds || 35;
+
+        document.querySelectorAll('.time-opt-btn').forEach(btn => {
+          btn.classList.toggle('selected', Number(btn.dataset.sec) === mpSelectedTurnSeconds);
+        });
+
+        if (msg.p1Name) {
+          mpPlayer1Name = msg.p1Name;
+          document.getElementById('mp-p1-name-input').value = mpPlayer1Name;
+        }
+        if (msg.p2Name) {
+          mpPlayer2Name = msg.p2Name;
+          document.getElementById('mp-p2-name-input').value = mpPlayer2Name;
+        }
+        if (msg.p1ColorId) {
+          const c1 = PLAYER_COLORS.find(c => c.id === msg.p1ColorId);
+          if (c1) mpPlayer1Color = c1;
+        }
+        if (msg.p2ColorId) {
+          const c2 = PLAYER_COLORS.find(c => c.id === msg.p2ColorId);
+          if (c2) mpPlayer2Color = c2;
+        }
+
+        document.getElementById('mp-generated-code').textContent = mpTeamCode;
+        document.getElementById('mp-join-input').value = '';
+        closeAllColorPopovers();
+        syncPlayerNameLabels();
+        applyPlayerColors();
+        updateLobbySeatLocks();
+        updateMpLobbyUI();
+        showToast(`${mpPlayer2Name}: ${t.mpJoinedToast}`);
+        return;
+      }
+
+      if (msg.type === 'ROOM_FULL' && msg.targetDeviceId === devicePlayerId) {
+        clearInterval(pendingJoinInterval);
+        clearTimeout(pendingJoinTimeout);
+        showToast(t.mpRoomFull);
+        return;
+      }
+
+      if (msg.type === 'TIME_CHANGED' && msg.turnSeconds) {
+        mpSelectedTurnSeconds = msg.turnSeconds;
+        document.querySelectorAll('.time-opt-btn').forEach(btn => {
+          btn.classList.toggle('selected', Number(btn.dataset.sec) === mpSelectedTurnSeconds);
+        });
+        return;
+      }
+
+      if (msg.type === 'CUSTOMIZE_PLAYER') {
+        if (msg.p1Name) {
+          mpPlayer1Name = msg.p1Name;
+          document.getElementById('mp-p1-name-input').value = mpPlayer1Name;
+        }
+        if (msg.p2Name) {
+          mpPlayer2Name = msg.p2Name;
+          document.getElementById('mp-p2-name-input').value = mpPlayer2Name;
+        }
+        if (msg.p1ColorId) {
+          const c1 = PLAYER_COLORS.find(c => c.id === msg.p1ColorId);
+          if (c1) mpPlayer1Color = c1;
+        }
+        if (msg.p2ColorId) {
+          const c2 = PLAYER_COLORS.find(c => c.id === msg.p2ColorId);
+          if (c2) mpPlayer2Color = c2;
+        }
+        syncPlayerNameLabels();
+        applyPlayerColors();
+        return;
+      }
+
+      if (msg.type === 'START_MATCH' && !document.getElementById('screen-multiplayer').classList.contains('active')) {
+        if (msg.p1Name) mpPlayer1Name = msg.p1Name;
+        if (msg.p2Name) mpPlayer2Name = msg.p2Name;
+        if (msg.p1ColorId) {
+          const c1 = PLAYER_COLORS.find(c => c.id === msg.p1ColorId);
+          if (c1) mpPlayer1Color = c1;
+        }
+        if (msg.p2ColorId) {
+          const c2 = PLAYER_COLORS.find(c => c.id === msg.p2ColorId);
+          if (c2) mpPlayer2Color = c2;
+        }
+        startMultiplayerMatch(msg.words, msg.turnSeconds);
+        return;
+      }
+
+      if (msg.type === 'KEY' && document.getElementById('screen-multiplayer').classList.contains('active')) {
+        handleMpKeyInput(msg.key, true);
+      } else if (msg.type === 'HINT' && document.getElementById('screen-multiplayer').classList.contains('active')) {
+        useMpHintKey(true);
+      } else if (msg.type === 'TIMEOUT_LOSS' && document.getElementById('screen-multiplayer').classList.contains('active')) {
+        handleMpTimeoutLoss(msg.loserSeat);
+      } else if (msg.type === 'PLAYER_LEFT') {
+        if (document.getElementById('screen-multiplayer').classList.contains('active')) {
+          clearInterval(mpTotalTimerInterval);
+          clearInterval(mpTurnTimerInterval);
+          showToast(t.mpOpponentLeft);
+          cleanupMultiplayerSession();
+          showScreen('screen-home');
+        } else if (document.getElementById('modal-multiplayer').classList.contains('open')) {
+          mpPlayersCount = 1;
+          mpPlayer2DeviceId = '';
+          myPlayerSeat = 1;
+          mpPlayer2Name = 'Player 2';
+          document.getElementById('mp-p2-name-input').value = mpPlayer2Name;
+          syncPlayerNameLabels();
+          updateLobbySeatLocks();
+          updateMpLobbyUI();
+          showToast(t.mpOpponentLeft);
+        }
+      }
+    }
+
+    function shareResult() {
+      const t = I18N[currentLang];
+      const latest = statsData.history[0];
+      const summary = latest
+        ? `WORD.WOK (${latest.firstWord}) - Avg Time: ${formatClockDuration(latest.avgSeconds)} | Streak: ${statsData.maxStreak}`
+        : `WORD.WOK - Word Puzzle Game`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(summary).catch(() => {});
+      }
+      showToast(t.copiedToast);
+    }
+
+    /* ==================== STATISTICS & HISTORY SCREEN (PER-DEVICE) ==================== */
+    function openStatsScreen() {
+      renderStatsScreen();
+      showScreen('screen-stats');
+    }
+
+    function renderStatsScreen() {
+      const t = I18N[currentLang];
+      const winPct = statsData.played > 0 ? Math.round((statsData.won / statsData.played) * 100) : 0;
+
+      let overallAvgSec = 0;
+      if (statsData.history.length > 0) {
+        const sumAvg = statsData.history.reduce((acc, g) => acc + g.avgSeconds, 0);
+        overallAvgSec = Math.round(sumAvg / statsData.history.length);
+      }
+
+      document.getElementById('stat-played').textContent = statsData.played;
+      document.getElementById('stat-won').textContent = statsData.won;
+      document.getElementById('stat-winpct').textContent = winPct;
+      document.getElementById('stat-losses').textContent = statsData.losses;
+      document.getElementById('stat-avgtime').textContent = formatClockDuration(overallAvgSec);
+      document.getElementById('stat-streak').textContent = statsData.maxStreak;
+
+      const listEl = document.getElementById('games-history-list');
+      const popupEl = document.getElementById('history-detail-popup');
+      listEl.innerHTML = '';
+
+      if (statsData.history.length === 0) {
+        listEl.innerHTML = `<div class="empty-history-msg">${t.noGames}</div>`;
+        popupEl.classList.remove('visible');
+        return;
+      }
+
+      if (!selectedHistoryId || !statsData.history.some(g => g.id === selectedHistoryId)) {
+        selectedHistoryId = statsData.history[0].id;
+      }
+
+      statsData.history.forEach(game => {
+        const modeTag = game.mode === 'MULTIPLAYER' ? '2P' : 'SOLO';
+        const statusTag = game.won ? t.statusWon : t.statusLoss;
+        const dateTag = game.playedAt ? ` • ${game.playedAt}` : '';
+
+        const row = document.createElement('div');
+        row.className = `game-history-row ${game.id === selectedHistoryId ? 'selected' : ''}`;
+        row.innerHTML = `
+          <div class="gh-left-info">
+            <span class="gh-word">${game.firstWord}</span>
+            <span class="gh-meta-sub">${modeTag} • ${statusTag}${dateTag}</span>
+          </div>
+          <div class="gh-time-meta">
+            <span>${t.avgTimeShort}</span>
+            <strong>${formatClockDuration(game.avgSeconds)}</strong>
+          </div>
+        `;
+        row.onclick = () => {
+          selectedHistoryId = game.id;
+          renderStatsScreen();
+        };
+        listEl.appendChild(row);
+      });
+
+      const activeGame = statsData.history.find(g => g.id === selectedHistoryId);
+      if (activeGame) {
+        const modeTag = activeGame.mode === 'MULTIPLAYER' ? '2P' : 'SOLO';
+        const statusTag = activeGame.won ? t.statusWon : t.statusLoss;
+
+        popupEl.classList.add('visible');
+        document.getElementById('popup-word-name').textContent = activeGame.firstWord;
+        document.getElementById('popup-mode-sub').textContent = `${modeTag} • ${statusTag}${activeGame.scoreSummary ? ` (${activeGame.scoreSummary})` : ''}`;
+        document.getElementById('popup-avg-label').textContent = `${t.avgTimeColon} ${formatClockDuration(activeGame.avgSeconds)}`;
+
+        const barsContainer = document.getElementById('popup-bars-list');
+        barsContainer.innerHTML = '';
+
+        const rowCount = Math.max(5, activeGame.questions.length);
+        for (let i = 0; i < rowCount; i++) {
+          const qData = activeGame.questions[i];
+          const barRow = document.createElement('div');
+          barRow.className = 'popup-bar-row';
+
+          if (qData) {
+            const cat = getTimeCategory(qData.seconds);
+            barRow.innerHTML = `
+              <span style="width:9px;color:var(--text-secondary);">${i + 1}</span>
+              <div class="popup-bar-track">
+                <div class="popup-bar-pill q-pill-bar ${cat.colorClass}" style="width:${cat.widthPct}%;"></div>
+              </div>
+              <span style="min-width:26px;text-align:right;">${formatShortDuration(qData.seconds)}</span>
+            `;
+          } else {
+            barRow.innerHTML = `
+              <span style="width:9px;color:var(--text-secondary);">${i + 1}</span>
+              <div class="popup-bar-track"></div>
+              <span style="min-width:26px;text-align:right;color:var(--text-muted);">-</span>
+            `;
+          }
+          barsContainer.appendChild(barRow);
+        }
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
